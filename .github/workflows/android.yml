@@ -51,7 +51,10 @@ jobs:
           "$cli/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --install \
             "platforms;android-36" "build-tools;36.1.0" \
             "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64"
-          "$ANDROID_HOME/emulator/emulator" -version | sed -n "1p"
+          # Even a version probe loads the GUI and libpulse without -no-window.
+          "$ANDROID_HOME/emulator/emulator" -no-window -no-audio -version | sed -n "1p"
+          grep '^Pkg.Revision' "$ANDROID_HOME/platform-tools/source.properties" \
+            "$ANDROID_HOME/system-images/android-35/google_apis/x86_64/source.properties"
 
       - name: Test rules, controls, every campaign and Endless deal, then export and sign
         shell: bash
