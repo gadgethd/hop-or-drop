@@ -31,10 +31,25 @@ jobs:
       - name: Install Godot 4.8 and verify both SHA-256 digests
         run: tools/get-godot.sh
 
-      - name: Install Android packages
+      - name: Bootstrap Android command-line tools 19.0 and install SDK packages
         shell: bash
         run: |
-          sdkmanager --install "cmdline-tools;19.0" "platforms;android-36" "build-tools;36.1.0" \
+          # The hosted SDK includes licences and platforms, but its manager
+          # is not necessarily on PATH. Use the same revision for avdmanager.
+          cli="$ANDROID_HOME/cmdline-tools/19.0"
+          if [[ ! -x "$cli/bin/sdkmanager" ]]; then
+            tmp="$(mktemp -d "$RUNNER_TEMP/android-cli-XXXXXX")"
+            curl -fsSL --retry 4 --retry-all-errors --connect-timeout 35 \
+              https://dl.google.com/android/repository/commandlinetools-linux-13114758_latest.zip \
+              -o "$tmp/tools.zip"
+            echo "7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee  $tmp/tools.zip" | sha256sum -c -
+            unzip -q "$tmp/tools.zip" -d "$tmp"
+            mkdir -p "$ANDROID_HOME/cmdline-tools"
+            mv "$tmp/cmdline-tools" "$cli"
+          fi
+          grep -Fx 'Pkg.Revision=19.0' "$cli/source.properties"
+          "$cli/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --install \
+            "platforms;android-36" "build-tools;36.1.0" \
             "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64"
           "$ANDROID_HOME/emulator/emulator" -version | sed -n "1p"
 
