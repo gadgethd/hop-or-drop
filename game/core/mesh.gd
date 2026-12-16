@@ -18,6 +18,7 @@ var advice := ""
 var events: Array = []
 var risk := 0
 var sites: Dictionary
+var terrain: Dictionary = {}
 var links: Dictionary = {}
 var destinations := ""
 var built := ""
@@ -61,6 +62,7 @@ func _init(mission: Dictionary, code: int) -> void:
 	cells = int(level.cells)
 	retries = int(level.retries)
 	for k in sites:
+		terrain[k] = level.region.terrain_types.get(sites[k][3],{})
 		links[k] = {}
 		queues[k] = []
 		next_free[k] = 0
@@ -69,7 +71,7 @@ func _init(mission: Dictionary, code: int) -> void:
 			arrived[k] = 0
 	for edge in level.edges:
 		if not edge.ends_with("!"):
-			var delay := 23 if edge.ends_with("~") else 11
+			var delay := int(level.rules.get("weak_ticks",23)) if edge.ends_with("~") else int(level.rules.get("clear_ticks",11))
 			links[edge[0]][edge[1]] = delay
 			links[edge[1]][edge[0]] = delay
 	var director = Director.new()
@@ -84,7 +86,7 @@ func cue(what: String, at := "", value := 0, detail := "") -> void:
 
 
 func kind(key: String) -> String:
-	return sites[key][3]
+	return terrain[key].get("kind",sites[key][3])
 
 
 func label(key: String) -> String:
@@ -92,7 +94,7 @@ func label(key: String) -> String:
 
 
 func cost(key: String) -> int:
-	return 2 if kind(key) == "peak" else 1
+	return int(terrain[key].get("cost",2 if kind(key) == "peak" else 1))
 
 
 func spend(placement := built) -> int:
@@ -149,7 +151,7 @@ func is_open(path: String) -> bool:
 	return true
 
 
-func connected(target: String) -> bool:
+func connected(target: String, avoid := "") -> bool:
 	# Preview / launch check only. A flood never reads this search result.
 	var frontier := "S"
 	var seen := "S"
@@ -159,11 +161,33 @@ func connected(target: String) -> bool:
 			for other in links[key]:
 				if other == target:
 					return true
-				if other in seen or other in destinations or not active(other):
+				if other in seen or other in destinations or other in avoid or not active(other):
 					continue
 				seen += other
 				following += other
 		frontier = following
+	return false
+
+
+func has_backup(area: String) -> bool:
+	var avoid := ""
+	for k in area:
+		if not guarded(k) or kind(k)=="tide":
+			avoid+=k
+	for town in destinations:
+		if not connected(town,avoid):
+			return false
+	return true
+
+
+func can_relocate() -> bool:
+	if moves<=0: return false
+	var biggest := available()
+	for key in built:
+		biggest=maxi(biggest,available()+cost(key))
+	for key in sites:
+		if key not in built and kind(key) not in ["town","source","guest"] and cost(key)<=biggest:
+			return true
 	return false
 
 
@@ -200,7 +224,7 @@ func command(action: String, key := "", dest := "") -> bool:
 			if running and key.length() == 1 and key in built and cells > 0 and not guarded(key):
 				var e := hazard(key,true)
 				if not e.is_empty() and e.kind != "tide":
-					guards[key] = maxi(e.end + 15,tick + 210)
+					guards[key] = maxi(e.end + 15,tick + int(level.rules.get("guard_ticks",210)))
 					cells -= 1
 					cue("filter" if e.kind in Director.NOISE else "guard",key)
 					allowed = true
@@ -405,7 +429,7 @@ func _depart() -> void:
 				p.cause = "Relay limit reached"
 				continue
 			var duration: int = links[k][neighbour] - int(p.direct)
-			if duration > 15:
+			if links[k][neighbour] == int(level.rules.get("weak_ticks",23)):
 				cue("weak",k)
 			flights.append({"p":p,"a":k,"b":neighbour,"leave":tick,"arrive":tick+duration,
 				"path":job.path,"left":following.substr(1) if not following.is_empty() else ""})
@@ -446,6 +470,7 @@ func _receive() -> void:
 		else:
 			cue("hop",k,f.path.length()+1,"priority" if p.urgent else "")
 			var turn: int = 1 if p.direct else 2 + ((p.id + k.unicode_at(0) + seed_code)%3)
+			turn += int(terrain[k].get("extra_turn_ticks",0))
 			_queue(p,k,f.path+k,f.left,tick+turn)
 
 

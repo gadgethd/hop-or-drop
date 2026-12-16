@@ -1,0 +1,70 @@
+name: Android APK
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  android:
+    name: Test, export and play
+    runs-on: ubuntu-24.04
+    timeout-minutes: 32
+    env:
+      DEALS: "512"
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+          lfs: false
+
+      - uses: actions/setup-java@d1374f8ac74474200d16ef8ecee22c7ae7a51880 # v6.3.0
+        with:
+          distribution: temurin
+          java-version: '21.0.12+8'
+
+      - name: Install Godot 4.8 and verify both SHA-256 digests
+        run: tools/get-godot.sh
+
+      - name: Install Android packages
+        shell: bash
+        run: |
+          sdkmanager --install "cmdline-tools;19.0" "platforms;android-36" "build-tools;36.1.0" \
+            "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64"
+          "$ANDROID_HOME/emulator/emulator" -version | sed -n "1p"
+
+      - name: Test rules, controls, every campaign and Endless deal, then export and sign
+        shell: bash
+        run: |
+          source .work/godot-4.8/env.sh
+          tools/assemble.sh
+          test "$(cat dist/REVISION.txt)" = "$GITHUB_SHA"
+          (cd dist && sha256sum -c SHA256SUMS)
+
+      - name: Install, cold launch and start a wave offline
+        shell: bash
+        timeout-minutes: 8
+        run: |
+          if [[ ! -w /dev/kvm ]]; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
+          tools/smoke.sh
+          printf '### Android test build\n\nCommit `%s`\n\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
+          grep -hE '^(SIM |INTERACTION |SWEEP )' build/{rules,interaction,campaign,endless}.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+          printf '\nOffline APK smoke test passed.\n\n' >> "$GITHUB_STEP_SUMMARY"
+          cat dist/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
+
+      - name: Upload signed Android test package
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: Hop-or-Drop-Android-test-${{ github.sha }}
+          path: |
+            dist/Hop-or-Drop-test.apk
+            dist/SHA256SUMS
+            dist/REVISION.txt
+          compression-level: 0
+          if-no-files-found: error
+          retention-days: 90

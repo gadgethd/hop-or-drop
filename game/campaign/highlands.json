@@ -1,6 +1,6 @@
 {
   "id":"highlands","name":"Highlands","area":"The far north","terrain":"glen","palette":["#b9c4ff","#ffb477","#584e77"],
-  "scenery":["snow cap","croft","standing stones"],"music":"highlands","ambience":"glen","art":"highlands",
+  "scenery":["snow cap","croft","standing stones"],"music":"highlands","ambience":"glen","art":{"map_prefix":"map_","cover":"map_10"},
   "weights":{"push":4,"squall":4,"fault":1,"cutter":4,"ghost":3,"festival":1,"volunteer":2},
   "operator":"Iona","call":"There’s still a voice beyond the last hill. Stay with me.",
   "missions":[

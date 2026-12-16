@@ -18,7 +18,7 @@ func bind(run) -> void:
 	sim = run
 	if map_number!=sim.level.number:
 		map_number = sim.level.number
-		terrain = load("res://art/map_%02d.png"%(map_number+1))
+		terrain = load("res://art/"+sim.level.map_art+".png")
 	fit()
 
 
@@ -167,7 +167,7 @@ func _edge(a: String, b: String, style: String, paired: bool) -> void:
 		draw_line(f,g,colour,width,true)
 		draw_line(f,g,col(WHITE,.66),2,true)
 	if blocked or weak:
-		var m := p.lerp(q,.5)
+		var m := p.lerp(q,sim.level.get("markers",{}).get(a+b,.5))
 		draw_circle(m,14.6,INK)
 		if blocked:
 			glyph("close",m,20,RED)
@@ -204,12 +204,14 @@ func _weather() -> void:
 			if e.kind=="ghost":
 				for i in 12:
 					var angle:=i*TAU/12+(.55*clock if motion else 0.)
-					var m:=p+Vector2.from_angle(angle)*(reach+10*sin(angle*4+clock))
+					var m:=p+Vector2.from_angle(angle)*(reach+10*sin(angle*4+(clock if motion else 0.0)))
+					if m.y>p.y+_radius()+1: continue
 					draw_rect(Rect2(m-Vector2(6,6),Vector2(12,12)),c,false,3)
 			if e.kind in ["squall","tide"]:
 				for i in (28 if strike else 14):
 					var pos := fposmod((clock*1.5 if motion else .2)+float(i)*.263,1.)
 					var point := p+Vector2(fposmod(i*117.0,210)-82-pos*53,-121+211*pos)
+					if point.y>p.y+_radius()-10 and absf(point.x-p.x)<62: continue
 					draw_line(point,point+Vector2(-5,13),col(c,.63),2.2,true)
 			if not strike:
 				# Leave the nameplate clear at the base of the warning arc.
@@ -256,9 +258,9 @@ func _pad(k: String) -> void:
 		draw_circle(p,r-2,Color("153345") if not tutorial else MOSS)
 		ring(p,r-1,c,3.3)
 		glyph("plus",p,39,c)
-		if sim.cost(k)==2:
+		if sim.cost(k)>1:
 			draw_circle(p+Vector2(r*.79,-r*.75),16,HONEY)
-			txt("2",p.x+r*.79,p.y-r*.75,21,INK,HEAVY,1)
+			txt(str(sim.cost(k)),p.x+r*.79,p.y-r*.75,21,INK,HEAVY,1)
 		if t=="tide":
 			for i in 2:
 				var q:=p+Vector2(r*.72,-r*.76+i*6)
@@ -276,6 +278,7 @@ func _pad(k: String) -> void:
 		if live:
 			glow(p,r+12,c,.55)
 		var name: String = t if t in ["peak","safe","guest"] else "relay"
+		name=sim.terrain[k].get("sprite",name)
 		sprite(name,p-Vector2(0,r*.38),r*2.9,Color.WHITE if live else Color(.6,.55,.62))
 		if not live:
 			draw_circle(p,18,DEEP)

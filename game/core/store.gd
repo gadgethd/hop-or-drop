@@ -24,7 +24,7 @@ func _init(missions: int, filename := "user://operator.json") -> void:
 
 func defaults() -> Dictionary:
 	return {"version":VERSION,"settings":OPTIONS.duplicate(),"open":0,"wins":{},"medals":{},
-		"best":0,"session":{},"last":0}
+		"best":0,"best_seed":-1,"longest":0,"session":{},"last":0}
 
 
 func _number(x) -> bool:
@@ -48,6 +48,14 @@ func _read(file: String) -> Dictionary:
 	var d: Dictionary = json.data
 	if d.get("version") != VERSION:
 		return {}
+	# Accept early v1 saves from before the Endless record panel was added.
+	d.best_seed = d.get("best_seed",-1)
+	d.longest = d.get("longest",0)
+	if not _number(d.best_seed) or d.best_seed < -1 or d.best_seed >= 512:
+		return {}
+	if not _number(d.longest) or d.longest<0: return {}
+	d.best_seed=int(d.best_seed)
+	d.longest=int(d.longest)
 	for k in ["last","open","best"]:
 		if not _number(d.get(k)) or d[k] < 0 or (k!="best" and d[k]>=count):
 			return {}
@@ -115,7 +123,11 @@ func suspend(sim, bank: int) -> void:
 func finish(sim, bank: int) -> void:
 	data.session = {}
 	if sim.level.has("endless"):
-		data.best = maxi(data.best,bank+sim.score())
+		if bank+sim.score()>data.best:
+			data.best=bank+sim.score()
+			data.best_seed=sim.level.shift_seed
+		var complete := int(sim.level.endless)-(0 if sim.won else 1)
+		data.longest=maxi(data.longest,complete)
 	elif sim.won:
 		var k: String = sim.level.id
 		data.wins[k] = data.wins.get(k,0)+1

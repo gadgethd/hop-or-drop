@@ -29,6 +29,7 @@ func _draw() -> void:
 	match host.page:
 		"title": _title()
 		"missions": _missions()
+		"endless": _endless()
 		"settings": _settings()
 		"pause": _pause()
 		"help": _help()
@@ -154,25 +155,27 @@ func _base(title: String, subtitle: String, back := "back") -> float:
 
 
 func _missions() -> void:
-	var y := _base("Missions","UK campaign    /    %02d of %02d online"%[host.profile.wins.size(),host.db.missions.size()])
+	var y := _base("Missions","Campaign    /    %02d of %02d completed"%[host.profile.wins.size(),host.db.missions.size()])
 	var pack: Dictionary = host.db.regions[host.region_index]
 	var id: int=pack.first
 	if _region_cache!=id:
-		_region_texture=load("res://art/map_%02d.png"%(id+1))
+		_region_texture=load("res://art/"+pack.art.get("cover",host.db.missions[id].map_art)+".png")
 		_region_cache=id
 	var h:=clampf((bottom-y)*.27,206,348)
 	var box:=Rect2(0,y,720,h)
 	draw_texture_rect_region(_region_texture,box,Rect2(144,674,1152,h*1.6))
 	draw_rect(box,col(INK,.19))
-	band(box,col(DEEP,.16),col(DEEP,.91))
+	band(box,col(Color(pack.palette[2]),.18),col(DEEP,.98))
 	band(box,col(DEEP,.57),CLEAR,true)
-	txt("REGION  %02d   /   %s"%[host.region_index+1,pack.area.to_upper()],36,y+h-132,21,HONEY,MONO,0,420)
-	txt(pack.name,32,y+h-70,57,WHITE,HEAVY,0,418)
-	button("region_prev",Rect2(483,y+h-116,91,87),"","back","dark")
-	button("region_next",Rect2(591,y+h-116,91,87),"","arrow","dark")
+	txt("REGION  %02d   /   %s"%[host.region_index+1,pack.area.to_upper()],36,y+h-153,21,Color(pack.palette[1]),MONO,0,420)
+	txt(pack.name,32,y+h-94,57,WHITE,HEAVY,0,418)
+	txt(pack.call,36,y+h-29,22,PAPER,TEXT,0,651)
+	button("region_prev",Rect2(483,y+h-142,91,87),"","back","dark")
+	button("region_next",Rect2(591,y+h-142,91,87),"","arrow","dark")
 	y+=h+23
+	var tab: float = 656.0/host.db.regions.size()
 	for i in host.db.regions.size():
-		panel(Rect2(35+i*164,y,152,6),MINT if i==host.region_index else LINE,3)
+		panel(Rect2(35+i*tab,y,tab-12,6),Color(pack.palette[0]) if i==host.region_index else LINE,3)
 	y+=34
 	var card_height := minf(183,(bottom-y-202)/float(pack.count))
 	for i in range(id,id+pack.count):
@@ -199,9 +202,48 @@ func _missions() -> void:
 	panel(Rect2(31,extra,658,111),Color("233047"),22,Color("525573"),2)
 	glyph("shuffle",Vector2(86,extra+55),47,HONEY)
 	txt("Endless Shift",134,extra+38,31,WHITE,BOLD)
-	txt("New deal   /   Best %d"%host.profile.best,135,extra+77,21,MIST,TEXT)
+	txt("Best %d   /   Longest run %d"%[host.profile.best,host.profile.longest],135,extra+77,21,MIST,TEXT)
 	glyph("play",Vector2(638,extra+55),30,MINT)
 	register("endless",Rect2(31,extra,658,111))
+
+
+func _endless() -> void:
+	var y:=_base("Endless Shift","Seeded deals   /   Local records")
+	var first: Dictionary=host.db.endless(0,host.deal)
+	var board: Dictionary=host.db.missions[first.number]
+	if _region_cache!=board.number:
+		_region_texture=load("res://art/"+board.map_art+".png")
+		_region_cache=board.number
+	var h:=clampf(minf((bottom-y)*.27,bottom-y-765),138,368)
+	var box:=Rect2(0,y,720,h)
+	draw_texture_rect_region(_region_texture,box,Rect2(144,667,1152,h*1.6))
+	band(box,col(DEEP,.14),col(DEEP,.98))
+	band(box,col(DEEP,.54),CLEAR,true)
+	txt("FIRST MAP   /   "+board.region.name.to_upper(),42,y+h-106,22,Color(board.region.palette[0]),MONO)
+	txt(board.title,40,y+h-51,48,WHITE,HEAVY,0,644)
+	y+=h+25
+	paragraph("Carry your points through tougher shifts. Lose one and the run ends. The same deal repeats the same weather.",360,y+24,610,25,WHITE,TEXT,true,3)
+	y+=138
+	var height:=clampf(bottom-292-y,277,539)
+	panel(Rect2(30,y,660,height),FACE,28,LINE,2)
+	txt("DEAL   /   000 – 511",360,y+43,21,MIST,MONO,1)
+	var mid:=y+height*.396
+	button("deal_prev",Rect2(58,mid-47,97,98),"","back","dark")
+	button("deal_next",Rect2(565,mid-47,97,98),"","arrow","dark")
+	panel(Rect2(186,mid-61,348,122),DEEP,19,LINE,2)
+	for i in 31:
+		var x:=210+i*10
+		draw_line(Vector2(x,mid-54),Vector2(x,mid-(44 if i%5==0 else 49)),MOSS,2)
+	txt("%03d"%host.deal,360,mid+2,83,MINT,MONO,1)
+	draw_line(Vector2(61,y+height*.66),Vector2(659,y+height*.66),LINE,2)
+	txt("BEST SCORE",194,y+height*.76,20,HONEY,MONO,1)
+	txt("LONGEST RUN",525,y+height*.76,20,HONEY,MONO,1)
+	txt(str(host.profile.best),194,y+height*.895,35,WHITE,HEAVY,1)
+	txt(str(host.profile.longest),525,y+height*.895,35,WHITE,HEAVY,1)
+	button("deal_shuffle",Rect2(33,bottom-271,310,99),"Shuffle","shuffle","dark",true,28)
+	var recall := "Best %03d"%host.profile.best_seed if host.profile.best_seed>=0 else "Recall best"
+	button("deal_record",Rect2(360,bottom-271,327,99),recall,"star","dark",host.profile.best_seed>=0,28)
+	button("deal_start",Rect2(33,bottom-150,654,111),"Play deal %03d"%host.deal,"play","primary",true,34)
 
 
 func _status() -> void:
@@ -210,11 +252,12 @@ func _status() -> void:
 	draw_rect(Rect2(0,0,size.x,end),INK)
 	band(Rect2(0,0,size.x,end),Color("143347"),INK)
 	var y:=top+33
-	for i in 4: draw_rect(Rect2(34+i*8,y+7-i*4,5,4+i*4),MINT)
+	var tint:=Color(m.region.palette[0])
+	for i in 4: draw_rect(Rect2(34+i*8,y+7-i*4,5,4+i*4),tint)
 	var tag: String = m.region.name.to_upper()+"   /   "+m.id
 	if host.page=="plan": tag = "PAUSED   /   PLAN"
 	if m.has("endless"): tag="ENDLESS   /   %06d PTS"%int(host.bank+sim.score())
-	txt(tag,78,y,21,MINT,MONO,0,414)
+	txt(tag,78,y,21,tint,MONO,0,414)
 	txt(m.title,30,y+51,46,WHITE,HEAVY,0,457)
 	button("help",Rect2(502,top+22,81,82),"","info","flat")
 	button("pause",Rect2(597,top+22,91,82),"","play" if host.page=="plan" else "pause","dark")
@@ -261,7 +304,9 @@ func _event_panel(incident: Dictionary, y: float) -> void:
 		if before:
 			line="“"+incident.line+"”"
 			if kind=="ghost": line+=" Filter or take a second route."
-			elif kind=="push": line+=" Guard a relay inside the ring."
+			elif kind=="push":
+				var chosen: String=host.action_target()
+				line+=" Guard "+sim.label(chosen)+" or tap a marked mast." if chosen else " Route round the ring."
 			else: line+=" Guard or bypass."
 		else:
 			line="Guard to restore a relay. Or use your backup."
@@ -280,13 +325,18 @@ func _event_panel(incident: Dictionary, y: float) -> void:
 	if sim.level.id=="01":
 		line = "Tap Guard to keep %s online. Or add a second relay."%targets[0]
 	elif sim.level.id=="02" and incident.at=="C":
-		line = "Guard Terrace. Every route to Shelter uses it." if sim.cells else "Terrace is the only crossing. Resend when it returns."
+		line = "Guard Terrace. Every route to Shelter uses it." if sim.cells else "Only Terrace can reach Shelter. Wait for power."
+		if not sim.cells and sim.retries: line="Wait for Terrace to recover, then resend held mail."
 	elif sim.cells<=0 and kind not in ["tide","volunteer"]:
-		if sim.moves>0: line = "No cells left. Move a relay or build a backup."
+		if sim.has_backup(incident.at):
+			line="Backup linked. Resend held mail to find it." if sim.retries else "Backup linked. The next flood can go round."
+		elif sim.can_relocate(): line = "No cells left. Move a relay to open a backup."
 		elif sim.retries>0: line = "No cells left. Resend when the line comes back."
-		else: line="No cells or moves left. Waiting for the backup line."
+		else: line="No cells or resends left. Wait for the line to return."
 	if sim.level.id=="03" and sim.sent==sim.level.packets and incident.at=="B":
-		line = "Final call! Guard Ridge or resend by the cottages." if sim.cells else "Final call! Watch the ridge. A resend can take the sheltered line."
+		if sim.cells: line="Final call! Guard Ridge now to keep it online."
+		elif sim.retries and sim.has_backup("B"): line="Final call! Resend by the cottages if the ridge falls."
+		else: line="Final call! The ridge can still get it through before impact."
 	txt(label,137,y+35,28,c,BOLD,0,435)
 	paragraph(line,138,y+77,447,21,WHITE,TEXT,false,2)
 	panel(Rect2(590,y+18,100,87),Color("0b1d2a"),17,c,2)
@@ -361,7 +411,7 @@ func _radio_note(y: float) -> void:
 			body=("%s to %s in %ds"%["Urgent" if n in m.urgent else "Mail",sim.label(sim.target_of(n)),ceili(delay)])
 			if sim.missed: body+="   •   %d dropped"%sim.missed
 			colour=MINT
-	if host.preview and host.hold_time>.24:
+	if host.preview and host.hold_time*1000>=host.SURVEY_MS:
 		var k:String=host.preview
 		lead=sim.label(k).to_upper()+"   /   SURVEY"
 		body=host.description(k)
@@ -411,7 +461,8 @@ func _console() -> void:
 func _pause() -> void:
 	var y:=top+(bottom-top-881)*.5
 	panel(Rect2(43,y,634,882),INK,35,LINE,2)
-	txt("OFF AIR   /   SEED %d"%sim.seed_code,360,y+54,21,HONEY,MONO,1)
+	var code: String="DEAL %03d"%sim.level.shift_seed if sim.level.has("endless") else "SEED %d"%sim.seed_code
+	txt("OFF AIR   /   "+code,360,y+54,21,HONEY,MONO,1)
 	txt("Shift paused",360,y+119,56,WHITE,HEAVY,1)
 	paragraph("Your packets and all countdowns are frozen.",360,y+184,530,22,MIST,TEXT,true)
 	y+=239
@@ -471,11 +522,11 @@ func _results() -> void:
 			txt(awards[i][0],x,y+646,26,WHITE if got else MIST,BOLD,1)
 			txt(awards[i][1],x,y+684,20,MIST,TEXT,1)
 	else:
-		txt("SHIFT TOTAL",360,y+535,22,MIST,MONO,1)
+		txt("TOTAL   /   DEAL %03d"%m.shift_seed,360,y+535,22,MIST,MONO,1)
 		txt("%06d"%(host.bank+sim.score()),360,y+604,69,HONEY,HEAVY,1)
-		txt("Local best  %d"%host.profile.best,360,y+674,24,WHITE,TEXT,1)
+		txt("Best %d    •    Longest run %d"%[host.profile.best,host.profile.longest],360,y+674,24,WHITE,TEXT,1)
 	var a: String="Next shift" if endless else ("Campaign map" if m.number==host.db.missions.size()-1 else "Next mission")
-	button("next" if won else "retry",Rect2(76,y+737,568,103),a if won else "Retry","arrow" if won else "retry","primary",true,34)
+	button("next" if won else "retry",Rect2(76,y+737,568,103),a if won else ("Restart deal" if endless else "Retry"),"arrow" if won else "retry","primary",true,34)
 	if won:
 		button("retry",Rect2(76,y+858,274,92),"Retry","retry")
 	else:
@@ -484,6 +535,7 @@ func _results() -> void:
 	if won:
 		register("missions",Rect2(69,y+963,582,99))
 		txt("Mission select",360,y+1008,25,MIST,BOLD,1)
+	elif endless: txt("RESTART FROM SHIFT 01   /   DEAL %03d"%m.shift_seed,360,y+1013,21,MIST,MONO,1)
 	else: txt("SAME MAP   /   SEED %d"%sim.seed_code,360,y+1013,21,MIST,MONO,1)
 
 
@@ -538,7 +590,9 @@ func _credits() -> void:
 
 func _help() -> void:
 	var m: Dictionary=sim.level
-	var y:=_base("Field guide",m.title+"    /    SEED "+str(sim.seed_code))
+	var tag: String = m.title+"    /    SEED "+str(sim.seed_code)
+	if m.has("endless"): tag=m.title+"    /    DEAL %03d"%m.shift_seed
+	var y:=_base("Field guide",tag)
 	var objective: String="Deliver %d of %d letters, including %d urgent."%[m.need,m.packets,m.priority]
 	if sim.destinations.length()>1: objective+=" Reach every flag at least once."
 	if m.must: objective+=" The final Coastwatch call must arrive."

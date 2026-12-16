@@ -1,0 +1,33 @@
+{
+  "id": "sample_fjord", "name": "Fjord test", "area": "Demonstration", "terrain": "ice",
+  "palette": ["#a8f1ec", "#ffd88d", "#345c74"],
+  "scenery": ["shared test chart", "station", "harbour"],
+  "art": {"map_prefix": "fjord_", "cover": "map_01"},
+  "music": "highlands", "ambience": "glen",
+  "operator": "Ren", "call": "A light across the sound.",
+  "weights": {"fault": 1, "tide": 4, "squall": 3},
+  "rules": {"clear_ticks": 12, "weak_ticks": 25, "guard_ticks": 185},
+  "terrain_types": {
+    "ice_bridge": {"kind": "tide", "cost": 1, "sprite": "relay",
+                   "note": "Ice road • 1 kit. Closes with the crossing. A cell cannot save it."},
+    "stone_hut": {"kind": "safe", "cost": 2, "sprite": "safe", "extra_turn_ticks": 7,
+                  "note": "Winter hut • 2 kit. A hand relay adds 0.7 s to each letter."}
+  },
+  "missions": [
+    {
+      "id": "F1", "title": "Test crossing", "location": "Example only",
+      "map_art": "map_01", "overrides": {"weak_ticks": 24},
+      "brief": "Reach the pier before the water cuts the ice road.",
+      "lesson": "The hut is a slow manual repeater. Use it when the ice road closes.",
+      "success": "Light seen from the pier.",
+      "budget": 3, "par": 2, "moves": 2, "cells": 1, "retries": 2, "limit": 2,
+      "sites": {
+        "S": ["Port", 302, 817, "source"], "A": ["Ice", 214, 464, "ice_bridge"],
+        "B": ["Hut", 536, 520, "stone_hut"], "T": ["Pier", 409, 136, "town"]
+      },
+      "edges": ["SA", "AT", "SB", "BT~"],
+      "packets": 10, "gap": 51, "need": 8, "urgent": [3,6,9], "priority": 2, "speed_par": 43,
+      "risk": 3, "events": [[18,"tide","A",12,1],[38,"fault","B",8,1]]
+    }
+  ]
+}

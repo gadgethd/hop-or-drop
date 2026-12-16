@@ -1,7 +1,8 @@
 {
   "id":"pennines","name":"Pennines","area":"West Riding","terrain":"moorland","palette":["#c2e484","#ffc575","#68567e"],
-  "scenery":["stone mill","dry stone wall","reservoir viaduct"],"music":"pennines","ambience":"moor","art":"pennines",
+  "scenery":["stone mill","dry stone wall","reservoir viaduct"],"music":"pennines","ambience":"moor","art":{"map_prefix":"map_","cover":"map_04"},
   "weights":{"squall":3,"fault":4,"festival":3,"cutter":2,"volunteer":3},
+  "terrain_types":{"peak":{"cost":2,"sprite":"peak","note":"High fell • 2 kit. Clears the valley but catches the wind."}},
   "operator":"Kit","call":"Past the last row of chimneys it’s all wind and stone.",
   "missions":[
     {
@@ -12,7 +13,7 @@
       "budget":4,"par":3,"moves":2,"cells":2,"retries":2,"limit":4,
       "sites":{"S":["Mill",210,812,"source"],"A":["Ford",178,571,"roof"],"B":["Stile",165,331,"safe"],"C":["High Tor",345,437,"peak"],"D":["Crag",455,683,"roof"],"E":["Bracken",576,260,"safe"],"T":["Fell Hut",349,127,"town"]},
       "edges":["SA","AB!","BT","SD","DC","CT","AD","SC!","DE~","ET~","BE","AC","CB"],"packets":21,"gap":52,"need":17,"urgent":[3,6,9,12,15,18,21],"priority":5,"speed_par":47,
-      "risk":8,"events":[[22,"fault","A|D",12,3],[49,"squall","C",17,4],[79,"cutter","C",13,3],[97,"fault","E|D",9,1]]
+      "markers":{"SC":0.30},"risk":8,"events":[[22,"fault","A|D",12,3],[49,"squall","C",17,4],[79,"cutter","C",13,3],[97,"fault","E|D",9,1]]
     },
     {
       "id":"05","title":"Two Valleys","location":"High Water Cut","layout":"viaduct",

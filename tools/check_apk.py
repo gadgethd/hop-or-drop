@@ -1,25 +1,73 @@
-"""Check the actual zip, including Godot .remap/.import pointers and payloads."""
-from pathlib import Path
+#!/usr/bin/env python3
+"""Verify the actual APK zip. --match-imports is for the machine doing the export."""
+import argparse
 import json
-import sys
 import re
 import zipfile
+from pathlib import Path
 
-with zipfile.ZipFile(sys.argv[1]) as z:
-    names=set(z.namelist())
-    assert not any(n.startswith('assets/tests/') or n.endswith(('.keystore','.p12','.jks','.blend')) for n in names)
-    audio=json.loads(z.read("assets/audio/bank.json"))
-    assert len(audio)>=35
-    region_ids=json.loads(z.read("assets/campaign/index.json"))
-    levels=[m["id"] for r in region_ids for m in json.loads(z.read("assets/campaign/"+r+".json"))["missions"]]
-    assert len(levels)>=12
-    files=["art/map_"+level+".png" for level in levels]+["art/title.png","art/blackout.png"]
-    files.extend("art/cutter%d.png"%i for i in range(1,7))
-    files.extend("audio/"+a["file"] for a in audio.values())
-    for asset in files:
-        metadata=z.read("assets/"+asset+".import").decode()
-        paths=re.findall(r'^path(?:\.\w+)?="res://([^"]+)"',metadata,re.M)
-        assert paths,asset
-        for path in paths:
-            assert z.getinfo("assets/"+path).file_size>100,asset
-    print("APK payload verified:",len(levels),"missions,",len(audio),"audio files, map art and Cutter animation")
+GAME = Path(__file__).resolve().parents[1] / "game"
+
+
+def require(yes, message):
+    if not yes:
+        raise SystemExit(message)
+
+
+def audit(path, match):
+    with zipfile.ZipFile(path) as archive:
+        files = set(archive.namelist())
+        require(len(files) == len(archive.infolist()), "Duplicate archive entry")
+        require(not any(n.startswith("assets/tests/") or n.endswith(
+            (".keystore", ".p12", ".jks", ".blend")) for n in files), "Private or test content")
+        for abi in ["arm64-v8a", "x86_64"]:
+            require("lib/" + abi + "/libgodot_android.so" in files, "Missing Godot library " + abi)
+        require("assets/project.binary" in files, "No Godot project")
+        for folder, suffix in [("campaign", "*.json"), ("fonts", "*.txt"), ("credits", "*.txt"),
+                               ("audio", "bank.json")]:
+            for asset in (GAME / folder).glob(suffix):
+                name = asset.relative_to(GAME).as_posix()
+                require(asset.read_bytes() == archive.read("assets/" + name), "Data mismatch " + name)
+        for key in ["COPYRIGHT", "LICENSE"]:
+            require(f"assets/credits/Godot-{key}.txt" in files, "Missing Godot notice")
+        audio = json.loads(archive.read("assets/audio/bank.json"))
+        regions = json.loads(archive.read("assets/campaign/index.json"))
+        levels = []
+        required = {"art/title.png", "art/blackout.png", "art/tower.png"}
+        for name in regions:
+            pack = json.loads(archive.read("assets/campaign/" + name + ".json"))
+            require("score_" + pack["music"] in audio and "air_" + pack["ambience"] in audio,
+                    "Missing regional audio " + name)
+            for level in pack["missions"]:
+                levels.append(level["id"])
+                default = pack["art"].get("map_prefix", "map_") + level["id"]
+                required.add("art/" + level.get("map_art", default) + ".png")
+        require(len(set(levels)) == len(levels) >= 12, "Mission list")
+        require(len(audio) >= 35 and sum(v["loop"] for v in audio.values()) >= 9, "Audio inventory")
+        required.update("art/cutter%d.png" % i for i in range(1, 7))
+        required.update("audio/" + a["file"] for a in audio.values())
+        for folder in ("art", "audio", "fonts"):
+            for meta in (GAME / folder).glob("*.import"):
+                src = meta.with_suffix("")
+                require(src.exists() and src.stat().st_size > 150, "Missing source or LFS pointer " + src.name)
+                required.add(src.relative_to(GAME).as_posix())
+        for name in sorted(required):
+            metadata = archive.read("assets/" + name + ".import").decode()
+            paths = re.findall(r'^path(?:\.\w+)?="res://([^"]+)"', metadata, re.M)
+            require(paths, "No import for " + name)
+            for imported in paths:
+                require(imported.startswith(".godot/imported/") and ".." not in imported, "Unexpected path")
+                item = "assets/" + imported
+                require(archive.getinfo(item).file_size > 100, "Empty import for " + name)
+                if match:
+                    require(archive.read(item) == (GAME / imported).read_bytes(), "Payload mismatch for " + name)
+        print(f"APK verified. {len(levels)} missions, {len(audio)} sounds, {len(required)} imports"
+              + (" matched byte for byte" if match else " resolved") + ", notices and both ABIs")
+
+
+if __name__ == "__main__":
+    cli = argparse.ArgumentParser(description=__doc__)
+    cli.add_argument("apk", type=Path)
+    cli.add_argument("--match-imports", action="store_true")
+    args = cli.parse_args()
+    audit(args.apk, args.match_imports)

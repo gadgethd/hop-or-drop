@@ -1,0 +1,10 @@
+* text=auto eol=lf
+*.png binary -filter
+*.jpg binary -filter
+*.webp binary -filter
+*.mp4 binary -filter
+*.blend binary -filter
+*.ttf binary -filter
+*.otf binary -filter
+*.wav binary -filter
+*.ogg binary -filter

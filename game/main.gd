@@ -10,6 +10,7 @@ const Chart = preload("res://ui/chart.gd")
 
 var db = Archive.new()
 var vault
+var save_path := "user://operator.json"
 var profile: Dictionary
 var prefs: Dictionary
 var sim
@@ -28,6 +29,8 @@ var stack := []
 var region_index := 0
 var guide_page := 0
 var bank := 0
+var deal := 0
+var next_save := 200
 var safe_top := 0.0
 var safe_bottom := 0.0
 var rate := 1
@@ -61,7 +64,7 @@ var source_finger := -1
 func _ready() -> void:
 	get_tree().quit_on_go_back=false
 	get_tree().auto_accept_quit=false
-	vault = Vault.new(db.missions.size())
+	vault = Vault.new(db.missions.size(),save_path)
 	profile=vault.data
 	prefs=profile.settings
 	Engine.max_fps=prefs.fps
@@ -141,6 +144,7 @@ func _page(to: String, push := false) -> void:
 		stack.clear()
 		radio.region(db.regions[0])
 	if page=="help": guide_page=0
+	if page=="pause" and not suspended: _save()
 	radio.danger = false
 	_reset_touch()
 	notice_time=0
@@ -154,6 +158,7 @@ func _prepare(level: Dictionary, code: int) -> void:
 	accumulator=0
 	interpolation=0
 	finish_wait=0
+	next_save=200
 	ticker_time=0
 	flash=0
 	rate=1
@@ -192,6 +197,7 @@ func _continue() -> void:
 		if session.shift>0: level=db.endless(session.shift-1,session.series)
 		_prepare(level,session.code)
 		if sim.replay(session):
+			next_save=sim.tick+200
 			if sim.running: _page("plan")
 			return
 	_begin(profile.open)
@@ -268,6 +274,9 @@ func _process(delta: float) -> void:
 				sim.step()
 				_cues()
 			interpolation=clampf(accumulator/Sim.STEP,0,1)
+			if sim.running and sim.tick>=next_save:
+				next_save=sim.tick+200
+				_save()
 		if sim.over:
 			finish_wait-=dt
 			if finish_wait<=0:
@@ -286,7 +295,7 @@ func _refresh() -> void:
 	sky.visible=page=="title"
 	if movement.visible: movement.queue_redraw()
 	if sky.visible and prefs.motion: sky.queue_redraw()
-	var stamp := page+press+selected+preview+str(hold_time>.24)+str(notice_time>0)+str(ticker_time>0)
+	var stamp := page+press+selected+preview+str(hold_time*1000>=SURVEY_MS)+str(notice_time>0)+str(ticker_time>0)
 	if sim!=null and page=="game" and sim.running:
 		# Clock, warning and queue status need at most two redraws a second.
 		stamp+=str(sim.tick/5)+str(sim.messages.size())+str(sim.learned.size())
@@ -396,6 +405,9 @@ func _command(what: String, key := "", dest := "") -> bool:
 	if not sim.command(what,key,dest): return false
 	_cues()
 	selected=""
+	if sim.running and what!="start":
+		next_save=sim.tick+200
+		_save()
 	return true
 
 
@@ -420,7 +432,15 @@ func _do(id: String) -> void:
 		"locked": tell("Finish the previous mission to open this one.")
 		"region_next","region_prev":
 			region_index=posmod(region_index+(1 if id=="region_next" else -1),db.regions.size())
-		"endless": _series(0,randi_range(0,db.DECK_SIZE-1))
+		"endless":
+			deal=randi_range(0,db.DECK_SIZE-1)
+			_page("endless",true)
+		"deal_start": _series(0,deal)
+		"deal_shuffle": deal=(deal+randi_range(1,db.DECK_SIZE-1))%db.DECK_SIZE
+		"deal_record":
+			if profile.best_seed>=0: deal=profile.best_seed
+		"deal_prev": deal=posmod(deal-1,db.DECK_SIZE)
+		"deal_next": deal=(deal+1)%db.DECK_SIZE
 		"fit": chart.fit()
 		"undo": _command("undo")
 		"start":
@@ -441,6 +461,7 @@ func _do(id: String) -> void:
 		"retry","fresh":
 			if sim.level.has("endless"):
 				if id=="fresh": _series(0,(int(sim.level.shift_seed)+randi_range(1,db.DECK_SIZE-1))%db.DECK_SIZE)
+				elif sim.over and not sim.won: _series(0,sim.level.shift_seed)
 				else: _series(sim.level.endless-1,sim.level.shift_seed,bank)
 			else:
 				_begin(sim.level.number,db.fresh_seed(sim.seed_code) if id=="fresh" else sim.seed_code)
@@ -472,6 +493,7 @@ func _do(id: String) -> void:
 
 
 func description(k: String) -> String:
+	if sim.terrain[k].has("note"): return sim.terrain[k].note
 	match sim.kind(k):
 		"town": return "Destination flag. Received %d. Towns don’t relay mail."%sim.arrived[k]
 		"source": return "Your station. All letters launch from here."

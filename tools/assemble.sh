@@ -22,8 +22,12 @@ run_step() {
 run_step import --import
 run_step rules --script tests/run.gd
 grep -q 'SIM .*0 failures' build/rules.log
+run_step interaction --script tests/interaction.gd
+grep -q 'INTERACTION .*0 failures' build/interaction.log
 run_step campaign --script tests/sweep.gd -- "${DEALS:-12}"
 grep -q 'SWEEP failures 0' build/campaign.log
+run_step endless --script tests/sweep.gd -- "${DEALS:-12}" endless
+grep -q 'SWEEP failures 0' build/endless.log
 run_step export --export-release Android "$root/build/unsigned.apk"
 # Godot 4.8 renames themed_icon.xml to icon.xml but retains both resource
 # table entries. Keep a second copy of our compiled themed icon for aapt.
@@ -51,7 +55,7 @@ if grep -q 'uses-permission' build/permissions.txt; then echo "Unexpected Androi
 grep -q "package: name='io.github.gadgethd.hopordrop'" build/badging.txt
 grep -q "arm64-v8a" build/badging.txt
 grep -q "x86_64" build/badging.txt
-python3 tools/check_apk.py "dist/$name"
+python3 tools/check_apk.py "dist/$name" --match-imports
 git rev-parse --verify HEAD >dist/REVISION.txt 2>/dev/null || echo 'local working tree' >dist/REVISION.txt
 if ! git diff --quiet HEAD -- game tools 2>/dev/null; then echo 'with local modifications' >>dist/REVISION.txt; fi
 (cd dist && sha256sum "$name" >SHA256SUMS && sha256sum -c SHA256SUMS)

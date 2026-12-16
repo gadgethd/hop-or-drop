@@ -1,6 +1,6 @@
 {
   "id":"tees", "name":"Teesside", "area":"North East", "terrain":"estuary", "palette":["#67f3cb","#fab760","#456777"],
-  "scenery":["blast furnace","terraced streets","gantry crane"], "music":"tees", "ambience":"estuary", "art":"tees",
+  "scenery":["blast furnace","terraced streets","gantry crane"], "music":"tees", "ambience":"estuary", "art":{"map_prefix":"map_","cover":"map_01"},
   "weights":{"squall":5,"cutter":3,"fault":2,"volunteer":1},
   "operator":"Jude", "call":"Steelworks net calling. Can anybody hear the coast?",
   "missions":[

@@ -18,6 +18,7 @@ func check(value, explanation: String) -> void:
 
 func _init():
 	_test_data()
+	_test_sample()
 	_test_graph()
 	_test_scheduler()
 	_test_interruptions()
@@ -76,6 +77,34 @@ func _test_data():
 				if j==k: continue
 				var q = Vector2(m.sites[j][1],m.sites[j][2])
 				check(p.distance_to(q)>=118,m.id+" separate pads "+k+j)
+		# An unrelated mast on top of a line looks like a mandatory stop.
+		# Test the short display, where the vertical clearance is smallest.
+		for edge in m.edges:
+			var a: Array=m.sites[edge[0]]
+			var b: Array=m.sites[edge[1]]
+			var start:=Vector2(a[1],a[2]*.63)
+			var end:=Vector2(b[1],b[2]*.63)
+			for k in m.sites:
+				if k in edge: continue
+				var at:=Vector2(m.sites[k][1],m.sites[k][2]*.63)
+				var separation:=at.distance_to(Geometry2D.get_closest_point_to_segment(at,start,end))
+				check(separation>=50,m.id+" "+edge+" bypass visible past "+k)
+
+
+func _test_sample():
+	var file=ProjectSettings.globalize_path("res://")+"../docs/sample-region.json"
+	var sample=JSON.parse_string(FileAccess.get_file_as_string(file))
+	var scratch=Archive.new()
+	scratch.add_pack(sample)
+	var m=scratch.missions.back()
+	var s=Sim.new(m,99)
+	check(m.map_art=="map_01" and m.region.id=="sample_fjord","example pack accepts shared art")
+	check(s.kind("A")=="tide" and s.kind("B")=="safe" and s.cost("B")==2,"new terrain, roles and cost")
+	check(s.links.S.B==12 and s.links.B.T==24,"level can override pack timing")
+	s=begin(m,"B")
+	advance(s,12)
+	check(s.queues.B[0].ready>=21,"custom hand relay adds 7 ticks")
+	check(Plans.play(m,99,"AB").won,"sample pack is playable without campaign registration")
 
 
 func _test_graph():
@@ -249,6 +278,12 @@ func _test_campaign():
 	var training = Plans.play(db.missions[0],1481,"A",0)
 	check(training.won and training.delivered==6 and training.medals()==5,"missed guard teaches a replay, never blocks the tutorial")
 	check(Plans.play(db.missions[0],1481,"A").medals()==7,"a timely cell perfects the first shift")
+	var late=Plans.play(db.missions[2],8515,"ABCDE")
+	late.total_delay=late.delivered*late.level.speed_par+1
+	check(late.mean_label()=="4.01s" and not (late.medals() & 1),"a missed fast medal never displays a passing time")
+	var sleeves=begin(db.missions[1],"ABC")
+	check(sleeves.has_backup("A") and not sleeves.has_backup("C"),"Terrace is a single point of failure")
+	check(not begin(db.missions[6],"ABCDE").can_relocate(),"no false hint to move when all sites are full")
 	var ridge = Plans.play(db.missions[2],8515,"AB")
 	check(ridge.won and ridge.last_delivery.id==23 and not ridge.active("B"),"Coastwatch last leg past dark ridge")
 	var ghosts = Plans.play(db.missions[7],212922,"ABCDE")

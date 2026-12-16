@@ -1,7 +1,8 @@
 {
   "id":"cymru","name":"Welsh coast","area":"Cardigan Bay","terrain":"tidal","palette":["#77dfed","#ffbc7e","#41758a"],
-  "scenery":["striped lighthouse","fishing trawler","quayside cottages"],"music":"cymru","ambience":"tide","art":"cymru",
+  "scenery":["striped lighthouse","fishing trawler","quayside cottages"],"music":"cymru","ambience":"tide","art":{"map_prefix":"map_","cover":"map_07"},
   "weights":{"tide":4,"ghost":4,"cutter":2,"squall":2,"volunteer":2,"fault":1},
+  "terrain_types":{"tide":{"cost":1,"sprite":"relay","note":"Tidal causeway • 1 kit. High water shuts this crossing, even with a cell."}},
   "operator":"Ceri","call":"The tide’s turned. You’ve got the light to steer by.",
   "missions":[
     {
