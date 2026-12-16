@@ -3,6 +3,8 @@ build/
 dist/
 *.keystore
 *.jks
+*.p12
+*.pfx
 .godot/
 *.blend[0-9]*
 .venv/
