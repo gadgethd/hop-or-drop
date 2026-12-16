@@ -1,0 +1,38 @@
+{
+  "id":"tees", "name":"Teesside", "area":"North East", "terrain":"estuary", "palette":["#67f3cb","#fab760","#456777"],
+  "scenery":["blast furnace","terraced streets","gantry crane"], "music":"tees", "ambience":"estuary", "art":"tees",
+  "weights":{"squall":5,"cutter":3,"fault":2,"volunteer":1},
+  "operator":"Jude", "call":"Steelworks net calling. Can anybody hear the coast?",
+  "missions":[
+    {
+      "id":"01","title":"First Light","location":"The old works","layout":"bend",
+      "brief":"The grid’s out. Get the works crew a line to the headland.",
+      "lesson":"Tap Mill Bank, then launch. A solid line beats a weak dashed one.",
+      "success":"Headland here. We can see the works lighting up again.",
+      "budget":2,"par":1,"moves":2,"cells":1,"retries":2,"limit":3,
+      "sites":{"S":["Works",302,817,"source"],"A":["Mill Bank",214,464,"roof"],"B":["Jetty",536,520,"roof"],"T":["Headland",409,136,"town"]},
+      "edges":["SA","AT","SB","BT~"],"packets":7,"gap":46,"need":5,"urgent":[4,7],"priority":1,"speed_par":30,
+      "risk":0,"events":[]
+    },
+    {
+      "id":"02","title":"Steel & Spray","location":"Riverside terraces","layout":"quays",
+      "brief":"A squall is racing up the river. Keep the shelter on the air.",
+      "lesson":"Shield the red ring or build the sheltered branch through Yards.",
+      "success":"We’ve got every street on the roll. Kettle’s still hot, too.",
+      "budget":4,"par":3,"moves":2,"cells":2,"retries":2,"limit":4,
+      "sites":{"S":["Dock",161,806,"source"],"A":["Stacks",182,542,"exposed"],"B":["Yards",456,676,"safe"],"C":["Terrace",404,356,"roof"],"D":["Slipway",598,465,"safe"],"T":["Shelter",300,114,"town"]},
+      "edges":["SA","AC","CT","SB","BD","DC","BC~","AT!"],"packets":16,"gap":49,"need":13,"urgent":[4,8,12,15],"priority":3,"speed_par":48,
+      "risk":6,"events":[[18,"squall","A",14,0],[44,"fault","C",9,2],[64,"squall","A",10,2]]
+    },
+    {
+      "id":"03","title":"Coastwatch","location":"Saltwick Head","layout":"headland",
+      "brief":"A crew’s still out there. Get the last Coastwatch call past the Cutter.",
+      "lesson":"The ridge is quick. A sheltered line costs one more relay. Guard or resend.",
+      "success":"We have their position! The crew are turning for home.",
+      "budget":5,"par":3,"moves":3,"cells":2,"retries":3,"limit":4,
+      "sites":{"S":["Haven",346,824,"source"],"A":["Silos",177,611,"roof"],"B":["Ridge",229,330,"exposed"],"C":["Steps",535,678,"safe"],"D":["Cutting",488,458,"safe"],"E":["Cottages",574,257,"safe"],"T":["Coastwatch",367,112,"town"]},
+      "edges":["SA","AB","BT","SC","CD","DE","ET","AD~","DB~"],"packets":23,"gap":50,"need":18,"urgent":[4,8,12,17,20,23],"priority":4,"must":[23],"speed_par":40,
+      "risk":11,"events":[[21,"cutter","B",13,0],[43,"squall","A",13,3],[70,"cutter","B",14,2],[90,"fault","D|A",10,2],[112.8,"squall","B",14,0,12],[113.1,"cutter","B",14,0,11]]
+    }
+  ]
+}

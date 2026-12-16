@@ -1,0 +1,177 @@
+{
+  "place": {
+    "file": "place.wav",
+    "frames": 13760,
+    "loop": false
+  },
+  "tap": {
+    "file": "tap.wav",
+    "frames": 3520,
+    "loop": false
+  },
+  "undo": {
+    "file": "undo.wav",
+    "frames": 21248,
+    "loop": false
+  },
+  "guard": {
+    "file": "guard.wav",
+    "frames": 40384,
+    "loop": false
+  },
+  "resend": {
+    "file": "resend.wav",
+    "frames": 38336,
+    "loop": false
+  },
+  "send": {
+    "file": "send.wav",
+    "frames": 18432,
+    "loop": false
+  },
+  "hop": {
+    "file": "hop.wav",
+    "frames": 17600,
+    "loop": false
+  },
+  "deliver": {
+    "file": "deliver.wav",
+    "frames": 35264,
+    "loop": false
+  },
+  "rescue": {
+    "file": "rescue.wav",
+    "frames": 65088,
+    "loop": false
+  },
+  "online": {
+    "file": "online.wav",
+    "frames": 40096,
+    "loop": false
+  },
+  "win": {
+    "file": "win.wav",
+    "frames": 103872,
+    "loop": false
+  },
+  "loss": {
+    "file": "loss.wav",
+    "frames": 82944,
+    "loop": false
+  },
+  "held": {
+    "file": "held.wav",
+    "frames": 28672,
+    "loop": false
+  },
+  "volunteer": {
+    "file": "volunteer.wav",
+    "frames": 50240,
+    "loop": false
+  },
+  "festival": {
+    "file": "festival.wav",
+    "frames": 48640,
+    "loop": false
+  },
+  "weak": {
+    "file": "weak.wav",
+    "frames": 11520,
+    "loop": false
+  },
+  "lost": {
+    "file": "lost.wav",
+    "frames": 29760,
+    "loop": false
+  },
+  "down": {
+    "file": "down.wav",
+    "frames": 30080,
+    "loop": false
+  },
+  "squall": {
+    "file": "squall.wav",
+    "frames": 40320,
+    "loop": false
+  },
+  "tide": {
+    "file": "tide.wav",
+    "frames": 52160,
+    "loop": false
+  },
+  "cutter": {
+    "file": "cutter.wav",
+    "frames": 26240,
+    "loop": false
+  },
+  "ghost": {
+    "file": "ghost.wav",
+    "frames": 30720,
+    "loop": false
+  },
+  "filter": {
+    "file": "filter.wav",
+    "frames": 21120,
+    "loop": false
+  },
+  "fault": {
+    "file": "fault.wav",
+    "frames": 34240,
+    "loop": false
+  },
+  "push": {
+    "file": "push.wav",
+    "frames": 44800,
+    "loop": false
+  },
+  "radio": {
+    "file": "radio.wav",
+    "frames": 37120,
+    "loop": false
+  },
+  "score_blackout": {
+    "file": "score_blackout.ogg",
+    "frames": 512000,
+    "loop": true
+  },
+  "score_tees": {
+    "file": "score_tees.ogg",
+    "frames": 1536000,
+    "loop": true
+  },
+  "air_estuary": {
+    "file": "air_estuary.ogg",
+    "frames": 896000,
+    "loop": true
+  },
+  "score_pennines": {
+    "file": "score_pennines.ogg",
+    "frames": 1408000,
+    "loop": true
+  },
+  "air_moor": {
+    "file": "air_moor.ogg",
+    "frames": 896000,
+    "loop": true
+  },
+  "score_cymru": {
+    "file": "score_cymru.ogg",
+    "frames": 1280000,
+    "loop": true
+  },
+  "air_tide": {
+    "file": "air_tide.ogg",
+    "frames": 896000,
+    "loop": true
+  },
+  "score_highlands": {
+    "file": "score_highlands.ogg",
+    "frames": 1792000,
+    "loop": true
+  },
+  "air_glen": {
+    "file": "air_glen.ogg",
+    "frames": 896000,
+    "loop": true
+  }
+}

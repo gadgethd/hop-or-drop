@@ -1,0 +1,40 @@
+; Godot 4.8 stable
+config_version=5
+
+[application]
+config/name="Hop or Drop"
+config/version="1.0.0"
+run/main_scene="res://main.tscn"
+config/features=PackedStringArray("4.8", "GL Compatibility")
+boot_splash/bg_color=Color(0.035, 0.09, 0.14, 1)
+boot_splash/show_image=false
+config/icon="res://art/icon.png"
+config/quit_on_go_back=false
+run/low_processor_mode=false
+run/max_fps=60
+
+[display]
+window/size/viewport_width=720
+window/size/viewport_height=1280
+window/size/window_width_override=414
+window/size/window_height_override=874
+window/stretch/mode="canvas_items"
+window/stretch/aspect="expand"
+window/handheld/orientation=1
+
+[audio]
+driver/mix_rate=44100
+driver/mix_rate.web=44100
+driver/output_latency=20
+
+[input_devices]
+pointing/emulate_mouse_from_touch=false
+pointing/emulate_touch_from_mouse=false
+
+[rendering]
+renderer/rendering_method="gl_compatibility"
+renderer/rendering_method.mobile="gl_compatibility"
+environment/defaults/default_clear_color=Color(0.035, 0.09, 0.14, 1)
+textures/default_filters/use_nearest_mipmap_filter=false
+
+textures/vram_compression/import_etc2_astc=true

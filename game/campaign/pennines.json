@@ -1,0 +1,38 @@
+{
+  "id":"pennines","name":"Pennines","area":"West Riding","terrain":"moorland","palette":["#c2e484","#ffc575","#68567e"],
+  "scenery":["stone mill","dry stone wall","reservoir viaduct"],"music":"pennines","ambience":"moor","art":"pennines",
+  "weights":{"squall":3,"fault":4,"festival":3,"cutter":2,"volunteer":3},
+  "operator":"Kit","call":"Past the last row of chimneys it’s all wind and stone.",
+  "missions":[
+    {
+      "id":"04","title":"Blind Beck","location":"The gritstone edge","layout":"beck",
+      "brief":"One valley. Two sides of a hill. Reach the fell team before dusk.",
+      "lesson":"A cross marks blocked ground. Peaks cost two but skip the winding pass.",
+      "success":"Signal round the bend. Even the sheep are listening.",
+      "budget":4,"par":3,"moves":2,"cells":2,"retries":2,"limit":4,
+      "sites":{"S":["Mill",210,812,"source"],"A":["Ford",178,571,"roof"],"B":["Stile",165,331,"safe"],"C":["High Tor",450,475,"peak"],"D":["Crag",389,675,"roof"],"E":["Bracken",576,260,"safe"],"T":["Fell Hut",349,127,"town"]},
+      "edges":["SA","AB!","BT","SD","DC","CT","AD","SC!","DE~","ET~","BE","AC","CB"],"packets":21,"gap":52,"need":17,"urgent":[3,6,9,12,15,18,21],"priority":5,"speed_par":47,
+      "risk":8,"events":[[22,"fault","A|D",12,3],[49,"squall","C",17,4],[79,"cutter","C",13,3],[97,"fault","E|D",9,1]]
+    },
+    {
+      "id":"05","title":"Two Valleys","location":"High Water Cut","layout":"viaduct",
+      "brief":"The mill and the school both need updates. A walker has a spare set.",
+      "lesson":"Serve both flags. A volunteer lights the middle crossing for free.",
+      "success":"Both valleys checked in. Tell the walker we owe them one.",
+      "budget":5,"par":4,"moves":3,"cells":2,"retries":3,"limit":4,
+      "sites":{"S":["Station",354,829,"source"],"A":["Clough",168,645,"roof"],"B":["Old Pit",520,622,"roof"],"C":["Top",351,380,"peak"],"D":["Loom",111,366,"safe"],"E":["Wood",603,372,"safe"],"F":["Walker",343,566,"guest"],"T":["School",176,132,"town"],"U":["Mill",537,141,"town"]},
+      "edges":["SA","SB","AC","BC","CT","CU","AD","DT~","BE","EU~","SF","FT","FU","DE!"],"packets":24,"gap":49,"need":19,"urgent":[4,8,11,15,20,23],"priority":4,"targets":"TTUTUU","speed_par":55,
+      "risk":10,"events":[[19,"squall","C",14,2],[36,"volunteer","F",28,1],[45,"fault","A|B",14,1],[70,"cutter","C",17,3],[94,"fault","D|E|A",13,4],[107,"volunteer","F",15,1]]
+    },
+    {
+      "id":"06","title":"Gala Night","location":"Lanterns on the moor","layout":"fair",
+      "brief":"Every stall is calling in. Get priority weather reports to the campsite.",
+      "lesson":"Festival queues delay ordinary post. Priority jumps ahead. Filter a busy site.",
+      "success":"Forecast received. The lanterns are down and the tents are pegged.",
+      "budget":5,"par":4,"moves":3,"cells":2,"retries":3,"limit":4,
+      "sites":{"S":["Green",109,738,"source"],"A":["Inn",262,563,"roof"],"B":["Bandstand",352,292,"roof"],"C":["Rake",575,479,"peak"],"D":["Dell",119,384,"safe"],"E":["Bothy",472,765,"safe"],"F":["Gate",138,165,"safe"],"T":["Camp",560,134,"town"]},
+      "edges":["SA","AB","BT","AD","DF","FT~","SE","EC","CT","AC~","EB!","DB","BC"],"packets":30,"gap":41,"need":24,"urgent":[3,5,7,11,13,15,19,22,26,29],"priority":8,"speed_par":54,
+      "risk":11,"events":[[17,"festival","A|E",17,0],[43,"festival","B|C",19,2],[68,"squall","C",14,3],[90,"fault|cutter","B|C",13,2],[109,"festival","A|E",16,2]]
+    }
+  ]
+}

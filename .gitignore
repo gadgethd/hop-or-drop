@@ -1,0 +1,13 @@
+.work/
+build/
+dist/
+*.keystore
+*.jks
+.godot/
+*.blend[0-9]*
+.venv/
+__pycache__/
+local.properties
+*.log
+*.apk
+.DS_Store
