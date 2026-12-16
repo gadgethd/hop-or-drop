@@ -48,6 +48,7 @@ var total_delay := 0
 var direct_count := 0
 var transmissions := 0
 var last_loss := ""
+var last_loss_site := ""
 var last_delivery := {}
 var logbook := []
 var cues := []
@@ -360,13 +361,20 @@ func _dispatch() -> void:
 func _inject(p: Dictionary) -> void:
 	p.seen = "S"
 	p.held = false
-	p.cause = ""
+	_cause(p, "", "")
 	var route: String = learned.get(p.to, "")
 	p.direct = learned.has(p.to) and is_open("S" + route + p.to)
 	if p.direct:
 		direct_count += 1
 	cue("send", "S", p.id, "direct" if p.direct else "flood")
 	_queue(p, "S", "", route if p.direct else "", tick)
+
+
+func _cause(p: Dictionary, site: String, detail: String) -> void:
+	# Keep the synthetic site ID alongside its readable name. A later
+	# result should not have to infer a failed relay from translated text.
+	p.cause_site = site
+	p.cause = detail
 
 
 func _queue(p: Dictionary, at: String, trail: String, remaining: String, ready: int) -> void:
@@ -381,9 +389,9 @@ func _queue(p: Dictionary, at: String, trail: String, remaining: String, ready: 
 				worst = i
 		congested += 1
 		if worst < 0:
-			p.cause = label(at) + " queue filled"
+			_cause(p, at, label(at) + " queue filled")
 			return
-		q[worst].p.cause = label(at) + " queue filled"
+		_cause(q[worst].p, at, label(at) + " queue filled")
 		q.remove_at(worst)
 	q.append({"p": p, "path": trail, "left": remaining, "ready": ready, "rank": priority})
 
@@ -396,7 +404,7 @@ func _depart() -> void:
 		var incident: String = hazard(k).get("kind", "")
 		if not has_node(k) or incident in DEAD:
 			for job in q:
-				job.p.cause = _blocked(k)
+				_cause(job.p, k, _blocked(k))
 			q.clear()
 			continue
 		var selected := -1
@@ -407,7 +415,7 @@ func _depart() -> void:
 			if incident in Director.NOISE and not item.p.urgent:
 				if item.p.cause.is_empty():
 					delayed += 1
-					item.p.cause = label(k) + " clogged"
+					_cause(item.p, k, label(k) + " clogged")
 					cue("busy", k)
 				if incident == "ghost" or tick % 83 != 0:
 					continue
@@ -424,7 +432,7 @@ func _depart() -> void:
 		var following: String = job.left if p.direct else ""
 		var next: String = (following[0] if not following.is_empty() else p.to) if p.direct else ""
 		if p.direct and (not links[k].has(next) or not active(next)):
-			p.cause = _blocked(next)
+			_cause(p, next, _blocked(next))
 			continue
 		# Every permitted neighbour can independently hear a flood. Suppress
 		# the immediate echo back along this copy's trail, not other branches.
@@ -435,12 +443,12 @@ func _depart() -> void:
 				continue
 			if not active(neighbour):
 				if neighbour in built and p.cause == "":
-					p.cause = _blocked(neighbour)
+					_cause(p, neighbour, _blocked(neighbour))
 				continue
 			if neighbour in job.path:
 				continue
 			if neighbour != p.to and job.path.length() >= level.limit:
-				p.cause = "Relay limit reached"
+				_cause(p, "", "Relay limit reached")
 				continue
 			var duration: int = links[k][neighbour] - int(p.direct)
 			if links[k][neighbour] == int(level.rules.get("weak_ticks", 23)):
@@ -485,7 +493,7 @@ func _receive() -> void:
 			continue
 		# A relay that fails after sending cannot recall a packet already in flight.
 		if not active(k):
-			p.cause = _blocked(k)
+			_cause(p, k, _blocked(k))
 			continue
 		p.seen += k
 		if k == p.to:
@@ -548,7 +556,7 @@ func _expire() -> void:
 	for p in messages.duplicate():
 		if not p.held and not _moving(p.id):
 			if p.cause == "":
-				p.cause = _gap_reason(p.to)
+				_explain_gap(p)
 			p.held = true
 			if p.direct:
 				learned.erase(p.to)
@@ -556,6 +564,7 @@ func _expire() -> void:
 		if tick >= p.expires:
 			missed += 1
 			last_loss = p.cause if p.cause != "" else "Link too slow"
+			last_loss_site = p.get("cause_site", "")
 			logbook.append(
 				{
 					"id": p.id,
@@ -578,11 +587,12 @@ func _expire() -> void:
 				return
 
 
-func _gap_reason(to: String) -> String:
+func _explain_gap(p: Dictionary) -> void:
 	for k in built:
 		if not active(k):
-			return _blocked(k)
-	return "No link to " + label(to)
+			_cause(p, k, _blocked(k))
+			return
+	_cause(p, "", "No link to " + label(p.to))
 
 
 func _assess() -> void:
@@ -610,13 +620,18 @@ func _assess() -> void:
 
 
 func _tip() -> String:
+	var hints: Dictionary = level.get("loss_hints", {})
+	if hints.has(last_loss_site):
+		return last_loss + ". " + hints[last_loss_site]
+	if last_loss == "Relay limit reached":
+		return "Relay limit reached. Try a shorter path with fewer masts."
 	if "clogged" in last_loss or "queue" in last_loss:
 		return last_loss + ". Filter early or give the next flood another way out."
 	if "tide" in last_loss.to_lower():
 		return last_loss + ". Use the inland route until the water falls."
 	if "No link" in last_loss:
 		return last_loss + ". Join the gaps before launching the next shift."
-	return last_loss + ". Guard the marked relay or resend over a backup."
+	return last_loss + ". Save a cell for the warning. Resend once the route is live."
 
 
 func _finish(success: bool, why: String, note: String) -> void:

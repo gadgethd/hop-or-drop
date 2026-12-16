@@ -27,6 +27,7 @@
 | `limit` | Maximum number of intermediate repeaters, excluding both endpoints. |
 | `speed_par`, `par` | Maximum mean travel time in ticks and peak kit deployed after launch for the two corresponding medals. The third requires no drops. |
 | `risk`, `weights` | Whole cost cap and regional likelihoods for alternative event kinds. Missing weights default to 1. |
+| `loss_hints` | Optional object keyed by site ID. Supply a short counterplay tip for a letter lost there. The result pairs that tip with the recorded cause. |
 
 ## Event cards
 

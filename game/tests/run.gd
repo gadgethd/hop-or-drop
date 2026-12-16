@@ -84,6 +84,8 @@ func _test_data():
 			check(edge[0] in m.sites and edge[1] in m.sites and edge[0] != edge[1], m.id + " legal edge")
 		for target in m.targets:
 			check(target in sim.destinations, m.id + " town in dispatch plan")
+		for site in m.get("loss_hints", {}):
+			check(site in m.sites and m.loss_hints[site].length() <= 66, m.id + " short site hint")
 		for spec in sim.events:
 			for choice in spec.choices:
 				for k in choice:
@@ -354,6 +356,12 @@ func _test_campaign():
 	)
 	var sleeves = begin(db.missions[1], "ABC")
 	check(sleeves.has_backup("A") and not sleeves.has_backup("C"), "Terrace is a single point of failure")
+	var ignored = Plans.play(db.missions[1], 4998, "AC", 0)
+	check(not ignored.won and ignored.last_loss_site == "C", "Terrace failure tracked with the dropped call")
+	check(
+		"Save a cell for Terrace" in ignored.advice and not "backup" in ignored.advice,
+		"single crossing advice"
+	)
 	check(not begin(db.missions[6], "ABCDE").can_relocate(), "no false hint to move when all sites are full")
 	var ridge = Plans.play(db.missions[2], 8515, "AB")
 	check(
