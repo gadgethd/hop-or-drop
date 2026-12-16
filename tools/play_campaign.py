@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Play by touch on the controlled 1080×2400 API 35 test AVD. Run from the repo root.
+"""Play by touch on a dedicated 1080×2400 or 720×1280 AVD. Run from the repo root.
 
 Start at the first build board you select, with no relays placed. The script uses
 only Android input, screenshots and activity diagnostics. It never edits saves,
@@ -13,6 +13,7 @@ import os
 import re
 import subprocess
 import time
+from dataclasses import dataclass
 from pathlib import Path
 
 from PIL import Image
@@ -26,6 +27,31 @@ ROUTES = ("A", "ABC", "ABCDE", "ACD", "ABDE", "ABEC", "ABCDE", "ABCDE", "BDGE", 
 SPEND_AFTER = (0, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 0)
 
 
+@dataclass(frozen=True)
+class Layout:
+    # Measured in physical pixels on the two test configurations. Chart
+    # heights vary independently from the fixed-height bottom controls.
+    width: int
+    height: int
+    chart_centre: int
+    chart_span: int
+    title_y: int
+    next_y: int
+    deck_y: int
+    result_icon: tuple
+
+    def site(self, x, y):
+        return round(x * self.width / 720), round(self.chart_centre + (y - 480) * self.chart_span / 968)
+
+    def deck(self, x):
+        return round(x * self.width / 1080), self.deck_y
+
+
+TALL = Layout(1080, 2400, 1185, 1527, 2014, 1630, 2290, (485, 585, 595, 705))
+COMPACT = Layout(720, 1280, 639, 680, 1026, 934, 1210, (322, 241, 398, 324))
+SCREENS = {(item.width, item.height): item for item in (TALL, COMPACT)}
+
+
 class Handset:
     def __init__(self, serial, output):
         if not re.fullmatch("emulator-[0-9]+", serial):
@@ -37,7 +63,10 @@ class Handset:
         self.log.touch(exist_ok=False)
         self.start = time.monotonic()
         self.number = 0
-        assert "1080x2400" in self.shell("wm size")
+        dimensions = re.fullmatch(r"Physical size: (\d+)x(\d+)", self.shell("wm size").strip())
+        if not dimensions or tuple(map(int, dimensions.groups())) not in SCREENS:
+            raise ValueError("Use a dedicated, unscaled 1080×2400 or 720×1280 emulator")
+        self.layout = SCREENS[tuple(map(int, dimensions.groups()))]
         assert self.shell("settings get global airplane_mode_on").strip() == "1"
         assert self.shell("settings get global wifi_on").strip() == "0"
         self.check_active()
@@ -77,7 +106,8 @@ class Handset:
                     raise
                 self.record(retry_capture=attempt + 1)
                 time.sleep(0.3)
-        assert frame.size == (1080, 2400)
+        if frame.size != (self.layout.width, self.layout.height):
+            raise RuntimeError("Screen size or orientation changed")
         if tag:
             filename = f"{self.number:02d}-{tag}.png"
             (self.output / filename).write_bytes(data)
@@ -97,9 +127,11 @@ def amber(frame, x, y):
 
 def result(frame):
     # Primary results button and the mint/red result glyph (win / loss).
-    if not all(mint(frame, x, y) for x in (175, 846, 905) for y in (1599, 1650)):
+    layout = SCREENS[frame.size]
+    xs = (175, 846, 905) if layout == TALL else (117, 564, 604)
+    if not all(mint(frame, x, layout.next_y + dy) for x in xs for dy in (-31, 20)):
         return None
-    crop = frame.crop((485, 585, 595, 705))
+    crop = frame.crop(layout.result_icon)
     region = crop.get_flattened_data() if hasattr(crop, "get_flattened_data") else crop.getdata()
     good = sum(g > 170 and g > r + 60 and b > 140 for r, g, b in region)
     bad = sum(r > 173 and r > g + 50 and b < 160 for r, g, b in region)
@@ -112,23 +144,24 @@ def result(frame):
 
 def play(phone, level, route, speed):
     phone.number = n = int(level["id"])
+    layout = phone.layout
     print(f"{n:02d} {level['title']} via {route}", flush=True)
     phone.check_active()
     phone.screen("planning")
     for k in route:
         name, x, y, _ = level["sites"][k]
-        phone.tap(round(1.5 * x), round(1.5 * (790 + (y - 480) * 1018 / 968)), name)
+        phone.tap(*layout.site(x, y), name)
         time.sleep(0.19)
     time.sleep(0.24)
     chart = phone.screen("linked")
-    if not mint(chart, 617, 2287):
+    if not mint(chart, *layout.deck(617)):
         raise RuntimeError(f"Launch disabled at {n} or unexpected screen geometry")
     start = time.monotonic()
-    phone.tap(811, 2291, "Launch")
+    phone.tap(*layout.deck(811), "Launch")
     time.sleep(0.76)
     phone.screen("air")
     for k in range(1, speed):
-        phone.tap(927, 2291, "Speed")
+        phone.tap(*layout.deck(927), "Speed")
         time.sleep(0.28)
     seen = set()
     check = 0
@@ -144,14 +177,14 @@ def play(phone, level, route, speed):
             phone.record(outcome=outcome, wall_time=elapsed)
             print(f"  {outcome} after {elapsed}s", flush=True)
             return outcome == "won"
-        if amber(frame, 71, 2284) and elapsed * speed >= SPEND_AFTER[n - 1]:
-            phone.tap(198, 2290, "Guard/filter")
+        if amber(frame, *layout.deck(71)) and elapsed * speed >= SPEND_AFTER[n - 1]:
+            phone.tap(*layout.deck(198), "Guard/filter")
             frame.save(phone.output / f"{n:02d}-threat-{check}.png")
             phone.record(threat=check)
             time.sleep(0.18)
             phone.screen(f"guarded-{check}")
-        elif mint(frame, 443, 2283):
-            phone.tap(583, 2290, "Resend held letter")
+        elif mint(frame, *layout.deck(443)):
+            phone.tap(*layout.deck(583), "Resend held letter")
             frame.save(phone.output / f"{n:02d}-resend-{check}.png")
         if int(elapsed / 6) not in seen:
             seen.add(int(elapsed / 6))
@@ -178,13 +211,13 @@ def main():
     phone.memory()
     if args.title:
         phone.screen("title")
-        phone.tap(532, 2014, "Start shift")
+        phone.tap(phone.layout.width // 2, phone.layout.title_y, "Start shift")
         time.sleep(0.85)
     for i in range(args.first - 1, args.last):
         if not play(phone, levels[i], ROUTES[i], args.speed):
             raise SystemExit("Check the captured board or failure before continuing.")
         if i < args.last - 1:
-            phone.tap(498, 1630, "Next mission")
+            phone.tap(phone.layout.width // 2, phone.layout.next_y, "Next mission")
             time.sleep(0.85)
     print("Played through", args.last, flush=True)
 

@@ -12,7 +12,7 @@ import time
 from pathlib import Path
 
 from PIL import Image, ImageChops
-from play_campaign import APP, Handset, mint, result
+from play_campaign import APP, TALL, Handset, mint, result
 
 
 def raw_frame(phone):
@@ -67,6 +67,8 @@ def back(phone):
 
 
 def check(phone, count):
+    if phone.layout != TALL:
+        raise ValueError("The retry stress test requires the 1080×2400 emulator")
     phone.number = 2
     pid = phone.shell("pidof " + APP).strip()
     empty = controls(phone.screen("empty"))
