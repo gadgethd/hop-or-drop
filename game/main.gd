@@ -57,6 +57,8 @@ var dragged := false
 var hold_time := 0.0
 var press_started := 0
 const SURVEY_MS = 345
+const BACK_INTERVAL_MS = 120
+var last_system_back := -BACK_INTERVAL_MS
 var gesture := false
 var source_finger := -1
 
@@ -221,7 +223,12 @@ func _notification(what: int) -> void:
 		return
 	match what:
 		NOTIFICATION_WM_GO_BACK_REQUEST:
-			back()
+			# Android 16 can send the key and the activity callback for a
+			# single press. In-game taps always call back() directly.
+			var now := Time.get_ticks_msec()
+			if now - last_system_back >= BACK_INTERVAL_MS:
+				last_system_back = now
+				back()
 		NOTIFICATION_APPLICATION_PAUSED, NOTIFICATION_APPLICATION_FOCUS_OUT:
 			if not suspended:
 				suspended = true

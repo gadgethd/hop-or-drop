@@ -167,6 +167,14 @@ func _sky() -> void:
 		)
 
 
+func _shift_label() -> String:
+	var saved: Dictionary = host.profile.session
+	if saved.get("shift", 0) > 0:
+		return "DEAL %03d   /   SHIFT %02d" % [saved.series, saved.shift]
+	var index: int = saved.get("number", host.profile.open)
+	return "%02d   /   %s" % [index + 1, host.db.missions[index].title.to_upper()]
+
+
 func _title() -> void:
 	_backdrop()
 	var span := bottom - top
@@ -176,18 +184,14 @@ func _title() -> void:
 	_logo(y, mark_scale)
 	var control_y := bottom - 311
 	var has_session: bool = not host.profile.session.is_empty()
-	var index: int = host.profile.open
-	var tag: String = host.db.missions[index].title
 	var action: String = "Start shift" if not host.profile.wins.size() else "Continue"
 	if has_session:
 		action = "Resume shift"
-		index = host.profile.session.number
-		tag = host.db.missions[index].title
 	elif host.profile.wins.size() == host.db.missions.size():
 		action = "Play again"
 	draw_line(Vector2(95, control_y - 33), Vector2(198, control_y - 33), col(PAPER, .45), 2)
 	draw_line(Vector2(522, control_y - 33), Vector2(625, control_y - 33), col(PAPER, .45), 2)
-	txt("%02d   /   %s" % [index + 1, tag.to_upper()], 360, control_y - 34, 22, PAPER, MONO, 1, 300)
+	txt(_shift_label(), 360, control_y - 34, 22, PAPER, MONO, 1, 300)
 	button("play", Rect2(69, control_y, 582, 111), action, "play", "primary", true, 38)
 	button("missions", Rect2(69, control_y + 132, 284, 91), "Missions", "map", "dark", true, 28)
 	button("settings", Rect2(367, control_y + 132, 284, 91), "Settings", "settings", "dark", true, 28)
@@ -363,7 +367,7 @@ func _status() -> void:
 	var tag: String = m.region.name.to_upper() + "   /   " + m.id
 	if host.page == "plan":
 		tag = "PAUSED   /   PLAN"
-	if m.has("endless"):
+	elif m.has("endless"):
 		tag = "ENDLESS   /   %06d PTS" % int(host.bank + sim.score())
 	txt(tag, 78, y, 21, tint, MONO, 0, 414)
 	txt(m.title, 30, y + 51, 46, WHITE, HEAVY, 0, 457)

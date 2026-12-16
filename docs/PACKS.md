@@ -42,3 +42,5 @@ A pipe separates alternatives. An unseparated group is simultaneous. `"squall|cu
 A first visit uses `1481 + 3517 × zero-based mission index`. The separate new-seed button chooses from 512 deals encoded as `17 + 3871 × index`. The director uses its own integer generator. Rendering, haptics and audio do not draw its numbers. Replays recreate the graph, reapply player orders at saved ticks and rebuild packets and queues. Selecting different sites before a warning can legitimately change its target.
 
 Endless starts with maps 06–12. It advances three positions per shift, changes the weather index by 178 modulo 512 and raises the mail target by one after three completed shifts and again after six, capped at all but two letters. A loss ends the run. Replay the recorded deal from the first shift to compete with the local high score.
+
+Each delivery earns 100 points. Add 50 for urgent mail and 25 for a rescue. Completing a shift awards 250 points plus 15 for each unused cell and resend. The next board starts at the previous total. Pause and choose **Save & exit** to pick up the same deal and shift from the title.

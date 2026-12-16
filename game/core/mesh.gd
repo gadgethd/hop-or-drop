@@ -664,7 +664,10 @@ func medals() -> int:
 
 
 func score() -> int:
-	return delivered * 100 + urgent_done * 50 + rescued * 25 + (cells + retries) * 15 + (250 if won else 0)
+	# Unspent supplies are a completion bonus. The next shift opens with
+	# exactly the previous total and deploying a guard never costs live points.
+	var bonus := 250 + (cells + retries) * 15 if won else 0
+	return delivered * 100 + urgent_done * 50 + rescued * 25 + bonus
 
 
 func snapshot() -> Dictionary:

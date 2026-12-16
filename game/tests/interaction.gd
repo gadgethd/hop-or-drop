@@ -49,6 +49,7 @@ func _exercise():
 	await process_frame
 	check(app.is_node_ready() and app.page == "title", "title ready")
 	check(app.profile.open == 0 and not app.profile.wins, "clean installation")
+	check(app.front._shift_label() == "01   /   FIRST LIGHT", "first mission on title")
 	var radio = app.radio
 	check(radio.effects.size() == 27 and radio.voices.size() == 10, "finite effect pool")
 	check(radio.effects.has("last_call"), "Coastwatch call sign")
@@ -79,6 +80,14 @@ func _exercise():
 	check(app.page == "title", "Back unwinds settings")
 	app._do("play")
 	check(app.page == "game" and app.sim.level.number == 0, "tutorial first")
+	app._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	app._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(app.page == "pause", "paired Android callbacks count as one press")
+	# Match the controller's monotonic clock even during a long load frame.
+	while Time.get_ticks_msec() - app.last_system_back < 180:
+		await process_frame
+	app._notification(Node.NOTIFICATION_WM_GO_BACK_REQUEST)
+	check(app.page == "game", "a separate Back press resumes")
 	var a = pad("A")
 	var b = pad("B")
 	touch(a, true)
@@ -164,6 +173,7 @@ func _exercise():
 	app._do("deal_next")
 	app._do("deal_start")
 	check(app.sim.level.number == 5 and app.sim.level.endless == 1, "first endless board")
+	check(app.sim.score() == 0, "no advance for unspent supplies")
 	for k in "ABEC":
 		app._site(k)
 	app._do("start")
@@ -175,6 +185,13 @@ func _exercise():
 	var best = app.profile.best
 	app._do("next")
 	check(app.bank == best and app.sim.level.endless == 2, "score carries across boards")
+	check(app.bank + app.sim.score() == best, "next live total matches the results")
+	app._do("pause")
+	app._do("missions")
+	app.back()
+	check(app.front._shift_label() == "DEAL 000   /   SHIFT 02", "saved series on title")
+	app._do("play")
+	check(app.bank == best and app.sim.level.endless == 2, "saved deal restores the correct bank and board")
 	app._do("pause")
 	app._do("missions")
 	app._do("endless")
@@ -214,4 +231,4 @@ func _exercise():
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
 	print("INTERACTION | %d checks, %d failures" % [checks, failures])
-	quit(1 if failures or checks < 57 else 0)
+	quit(1 if failures or checks < 64 else 0)
