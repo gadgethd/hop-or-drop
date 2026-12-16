@@ -423,7 +423,7 @@ func _event_panel(incident: Dictionary, y: float) -> void:
 		targets.append(sim.label(k))
 	var name: String = Director.NAMES[kind]
 	if kind == "cutter":
-		name = "Blackout Cutter"
+		name = "Cutter + squall" if incident.get("squall", false) else "Blackout Cutter"
 	var label: String = name + "  /  " + " + ".join(targets)
 	var line := ""
 	if kind in Director.ENEMY:
@@ -506,6 +506,8 @@ func _coastwatch() -> String:
 	for p in sim.messages:
 		if p.id in sim.level.must:
 			held = p.held
+			if not held and p.direct and "E" in sim.learned.get(p.to, ""):
+				return "The final call is taking the sheltered line via Cottages."
 	if held and not sim.retries:
 		return "Final call held. No resends left."
 	if held and sim.connected("T"):
@@ -537,7 +539,7 @@ func _radio_note(y: float) -> void:
 	elif selected:
 		lead = "MOVE  /  " + sim.label(selected).to_upper()
 		body = (
-			"Tap an empty pad to move here. Tap the same mast to cancel."
+			"Tap an empty pad to move there. Tap the same mast to cancel."
 			if sim.running
 			else "Tap an empty pad to move. Tap this one again to pick up."
 		)
@@ -577,7 +579,9 @@ func _radio_note(y: float) -> void:
 				+ ("Resend to find another way." if sim.connected(p.to) else "Join the gap before resending.")
 			)
 			if sim.retries <= 0:
-				body = p.cause + ". No resends left. Protect the next call."
+				body = p.cause + ". No resends left."
+				if sim.sent < m.packets:
+					body += " Protect the next call."
 			icon = "resend"
 			colour = RED
 		elif host.ticker_time > 0:
@@ -943,6 +947,12 @@ func _help() -> void:
 			]
 		]
 	]
+	if m.has("endless"):
+		pages[0][4] = [
+			"star",
+			"Shift points",
+			"100 per letter. Add 50 for urgent and 25 for a rescue. Win for 250 plus 15 per unused cell or resend."
+		]
 	var step := minf(238.0, (bottom - y - 160) / 5.)
 	for info in pages[host.guide_page]:
 		draw_line(Vector2(38, y), Vector2(682, y), LINE, 1.6)

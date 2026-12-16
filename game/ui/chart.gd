@@ -469,9 +469,11 @@ func _incidents() -> void:
 			var guard: bool = sim.guarded(k)
 			if (guard and e.kind != "tide") or (e.kind == "volunteer" and active):
 				continue
-			if e.kind == "squall" and _cutter_at(k):
+			if e.kind == "squall" and sim.has_node(k) and _cutter_at(k):
 				continue
-			var seconds := maxi(1, ceili(float((e.end if active else e.hit) - sim.tick) / 10))
+			var window: Dictionary = host.warning_window(e)
+			var until: int = window.end if sim.tick >= window.hit else window.hit
+			var seconds := maxi(1, ceili(float(until - sim.tick) / 10))
 			var c := HONEY
 			match e.kind:
 				"cutter", "push", "fault":

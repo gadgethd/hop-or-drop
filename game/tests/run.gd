@@ -24,6 +24,7 @@ func _init():
 	_test_interruptions()
 	_test_replay()
 	_test_storage()
+	_test_final_call()
 	_test_campaign()
 	_test_mutants()
 	print("SIM | %d checks, %d failures" % [checked, failures])
@@ -339,6 +340,33 @@ func _test_storage():
 	for suffix in ["", ".bak", ".new", ".bak.new"]:
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
+
+
+func _test_final_call():
+	# Both runs meet the two numeric quotas before the final dispatch.
+	# Moving Ridge to Cottages mid-flight opens a route, but the direct
+	# letter needs a fresh flood to use it.
+	for resend in [false, true]:
+		var s = Sim.new(db.missions[2], 8515)
+		for key in "ABCD":
+			s.command("place", key)
+		s.command("start")
+		check(advance(s, 160).command("guard", "B"), "guard the first Cutter")
+		check(advance(s, 395).command("guard", "A"), "guard the first squall")
+		advance(s, 1107)
+		check(s.delivered == 19 and s.urgent_done == 4, "both Coastwatch quotas before final call")
+		check(s.command("move", "B", "E"), "relocate the marked mast")
+		advance(s, 1140)
+		var last = s.rescue_choice()
+		check(last.get("id") == 23 and last.held and s.connected("T"), "direct held above a live bypass")
+		if resend:
+			check(s.command("resend"), "flood over to Cottages")
+			advance(s, 1300)
+			check(s.won and s.delivered == 20 and s.tick == 1193, "late Coastwatch rescue")
+		else:
+			advance(s, 1300)
+			check(s.over and not s.won and s.tick == 1246, "final call is compulsory")
+			check("Ridge" in s.advice and "Resend" in s.advice, "explain the lost call")
 
 
 func _test_campaign():

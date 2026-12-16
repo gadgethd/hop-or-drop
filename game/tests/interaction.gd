@@ -211,6 +211,12 @@ func _exercise():
 		run.cues.clear()
 	app.front.sim = run
 	check(run.sent == 23 and not run.active("B") and run.running, "final hop as Ridge goes dark")
+	var warning = app.incident()
+	check(
+		warning.get("squall", false) and warning.hit == 1128 and warning.end == 1271,
+		"one countdown spans the entire overlapping outage"
+	)
+	check(run.events[-1].hit == 1131, "combining displayed timers never changes the actual events")
 	check(
 		app.front._coastwatch().begins_with("Clear of Ridge!"), "no recall advice for an airborne final call"
 	)
@@ -231,4 +237,4 @@ func _exercise():
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
 	print("INTERACTION | %d checks, %d failures" % [checks, failures])
-	quit(1 if failures or checks < 64 else 0)
+	quit(1 if failures or checks < 66 else 0)

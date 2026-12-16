@@ -466,7 +466,25 @@ func incident() -> Dictionary:
 			if k in sim.built and (e.kind == "tide" or not sim.guarded(k)):
 				if e.kind == "cutter" or candidate.is_empty() or candidate.kind == "volunteer":
 					candidate = e
-	return candidate
+	return warning_window(candidate)
+
+
+func warning_window(event: Dictionary) -> Dictionary:
+	# A squall and a Cutter can hit one relay a few ticks apart. Both
+	# the chart and the radio panel count to the first outage, then to
+	# the last recovery. Never expose a card before its warning.
+	if event.get("kind", "") == "cutter":
+		for other in sim.events:
+			if other.kind != "squall" or not other.locked or other.at != event.at:
+				continue
+			if other.end <= sim.tick or other.end <= event.hit or event.end <= other.hit:
+				continue
+			var combined := event.duplicate()
+			combined.hit = mini(event.hit, other.hit)
+			combined.end = maxi(event.end, other.end)
+			combined.squall = true
+			return combined
+	return event
 
 
 func _command(what: String, key := "", dest := "") -> bool:
