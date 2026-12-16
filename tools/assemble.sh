@@ -32,10 +32,9 @@ grep -q 'SWEEP failures 0' build/campaign.log
 run_step endless --script tests/sweep.gd -- "${DEALS:-12}" endless
 grep -q 'SWEEP failures 0' build/endless.log
 run_step export --export-release Android "$root/build/unsigned.apk"
-# Godot 4.8 renames themed_icon.xml to icon.xml but retains both resource
-# table entries. Keep a second copy of our compiled themed icon for aapt.
-python3 tools/icon_alias.py build/unsigned.apk
-"$bt/zipalign" -P 16 -f 4 build/unsigned.apk build/aligned.apk
+# Declare support for runtime resource overlay changes and finish the icon map.
+python3 tools/prepare_android.py build/unsigned.apk build/prepared.apk
+"$bt/zipalign" -P 16 -f 4 build/prepared.apk build/aligned.apk
 # Test-only. Each clean checkout or hosted job gets a distinct identity.
 keys="$root/build/sign-test"
 mkdir -p "$keys"
@@ -55,6 +54,8 @@ name=Hop-or-Drop-test.apk
 "$bt/aapt2" dump permissions "dist/$name" | tee build/permissions.txt
 if grep -q 'uses-permission' build/permissions.txt; then echo "Unexpected Android permission"; exit 1; fi
 "$bt/aapt2" dump badging "dist/$name" > build/badging.txt
+"$bt/aapt2" dump xmltree --file AndroidManifest.xml "dist/$name" > build/manifest.txt
+grep -qi 'configChanges(0x0101001f)=0xd0003ff4' build/manifest.txt
 grep -q "package: name='io.github.gadgethd.hopordrop'" build/badging.txt
 grep -q "arm64-v8a" build/badging.txt
 grep -q "x86_64" build/badging.txt

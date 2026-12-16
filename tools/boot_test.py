@@ -90,7 +90,28 @@ def tap(x, y):
     time.sleep(0.45)
 
 
+def overlay_check():
+    # Reproduce Android's CONFIG_ASSETS_PATHS change on the temporary AVD.
+    # A regression can kill the Godot process while a new activity is starting.
+    before = shell("pidof", APP).strip()
+    prefix = "com.android.internal.systemui.navbar."
+    options = shell("cmd", "overlay", "list", "--user", "0")
+    if not before or prefix + "gestural" not in options or prefix + "threebutton" not in options:
+        raise SystemExit("Check the API 35 AVD and navigation overlay list")
+    for style in ("threebutton", "gestural"):
+        shell("cmd", "overlay", "enable-exclusive", "--user", "0", "--category", prefix + style)
+        time.sleep(2)
+        if "[x] " + prefix + style not in shell("cmd", "overlay", "list", "--user", "0"):
+            raise SystemExit("Failed to switch the test AVD navigation mode")
+        if shell("pidof", APP).strip() != before:
+            raise SystemExit("The game restarted after an overlay change")
+    print("Live wave survived both Android navigation modes.", flush=True)
+
+
 def main():
+    name = subprocess.check_output([*ADB, "emu", "avd", "name"], timeout=10, text=True)
+    if name.splitlines()[0].strip() != "HopDropSmoke":
+        raise SystemExit("Only run on the disposable AVD created by tools/smoke.sh")
     print(shell("am", "start", "-n", f"{APP}/com.godot.game.GodotAppLauncher"), flush=True)
     expect("title", lambda play, launch, logo, link: play > 760 and logo > 410, 60)
     tap(366, 1026)
@@ -100,6 +121,7 @@ def main():
     tap(540, 1215)
     expect("wave running", lambda play, launch, logo, link: launch < 182 and link > 19)
     time.sleep(2)
+    overlay_check()
     foreground = shell("dumpsys", "activity", "activities")
     if not any(APP in s and "topResumedActivity" in s for s in foreground.splitlines()):
         raise SystemExit("Game is no longer in foreground")
