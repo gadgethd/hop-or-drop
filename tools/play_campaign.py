@@ -5,6 +5,7 @@ Start at the first build board you select, with no relays placed. The script use
 only Android input, screenshots and activity diagnostics. It never edits saves,
 forces mission outcomes, navigates unlocks via shortcuts or reads process memory.
 """
+
 import argparse
 import io
 import json
@@ -20,8 +21,7 @@ APP = "io.github.gadgethd.hopordrop"
 ROOT = Path(__file__).resolve().parents[1]
 # Routes use the site letters printed in the level files. At 3×, respond
 # to visible amber buttons. Holding back on the first threat is sometimes useful.
-ROUTES = ("A", "ABC", "ABCDE", "ACD", "ABDE", "ABEC",
-          "ABCDE", "ABCDE", "BDGE", "DCEF", "ACD", "ABDEF")
+ROUTES = ("A", "ABC", "ABCDE", "ACD", "ABDE", "ABEC", "ABCDE", "ABCDE", "BDGE", "DCEF", "ACD", "ABDEF")
 # Times are in game seconds. A visible warning is required before spending a cell.
 SPEND_AFTER = (0, 0, 0, 33, 0, 0, 0, 0, 0, 0, 0, 0)
 
@@ -33,7 +33,8 @@ class Handset:
         self.adb = [os.environ.get("ADB", "adb"), "-s", serial]
         self.output = output
         self.output.mkdir(parents=True, exist_ok=True)
-        self.log = open(output / "play.jsonl", "w", encoding="utf-8", buffering=1)
+        self.log = output / "play.jsonl"
+        self.log.touch(exist_ok=False)
         self.start = time.monotonic()
         self.number = 0
         assert "1080x2400" in self.shell("wm size")
@@ -45,8 +46,9 @@ class Handset:
         return subprocess.check_output(self.adb + ["shell", cmd], text=True, timeout=12)
 
     def record(self, **data):
-        stamp = {"seconds": round(time.monotonic()-self.start, 3), "mission": self.number}
-        print(json.dumps({**stamp, **data}), file=self.log)
+        stamp = {"seconds": round(time.monotonic() - self.start, 3), "mission": self.number}
+        with self.log.open("a", encoding="utf-8") as sink:
+            print(json.dumps({**stamp, **data}), file=sink)
 
     def check_active(self):
         if APP not in self.shell("dumpsys activity activities | grep topResumedActivity"):
@@ -74,7 +76,7 @@ class Handset:
                 if attempt == 2:
                     raise
                 self.record(retry_capture=attempt + 1)
-                time.sleep(.3)
+                time.sleep(0.3)
         assert frame.size == (1080, 2400)
         if tag:
             filename = f"{self.number:02d}-{tag}.png"
@@ -115,24 +117,24 @@ def play(phone, level, route, speed):
     phone.screen("planning")
     for k in route:
         name, x, y, _ = level["sites"][k]
-        phone.tap(round(1.5*x), round(1.5*(790+(y-480)*1018/968)), name)
-        time.sleep(.19)
-    time.sleep(.24)
+        phone.tap(round(1.5 * x), round(1.5 * (790 + (y - 480) * 1018 / 968)), name)
+        time.sleep(0.19)
+    time.sleep(0.24)
     chart = phone.screen("linked")
     if not mint(chart, 617, 2287):
         raise RuntimeError(f"Launch disabled at {n} or unexpected screen geometry")
     start = time.monotonic()
     phone.tap(811, 2291, "Launch")
-    time.sleep(.76)
+    time.sleep(0.76)
     phone.screen("air")
     for k in range(1, speed):
         phone.tap(927, 2291, "Speed")
-        time.sleep(.28)
+        time.sleep(0.28)
     seen = set()
     check = 0
     while time.monotonic() < start + 220 / speed + 10:
-        time.sleep(.74)
-        elapsed = round(time.monotonic()-start, 2)
+        time.sleep(0.74)
+        elapsed = round(time.monotonic() - start, 2)
         check += 1
         frame = phone.screen()
         outcome = result(frame)
@@ -142,11 +144,11 @@ def play(phone, level, route, speed):
             phone.record(outcome=outcome, wall_time=elapsed)
             print(f"  {outcome} after {elapsed}s", flush=True)
             return outcome == "won"
-        if amber(frame, 71, 2284) and elapsed*speed >= SPEND_AFTER[n-1]:
+        if amber(frame, 71, 2284) and elapsed * speed >= SPEND_AFTER[n - 1]:
             phone.tap(198, 2290, "Guard/filter")
             frame.save(phone.output / f"{n:02d}-threat-{check}.png")
             phone.record(threat=check)
-            time.sleep(.18)
+            time.sleep(0.18)
             phone.screen(f"guarded-{check}")
         elif mint(frame, 443, 2283):
             phone.tap(583, 2290, "Resend held letter")
@@ -164,7 +166,7 @@ def main():
     cli.add_argument("output", type=Path)
     cli.add_argument("--first", type=int, default=1)
     cli.add_argument("--last", type=int, default=12)
-    cli.add_argument("--speed", type=int, choices=[1,2,3], default=3)
+    cli.add_argument("--speed", type=int, choices=[1, 2, 3], default=3)
     cli.add_argument("--title", action="store_true", help="Start by tapping the title Play button")
     args = cli.parse_args()
     data = ROOT / "game" / "campaign"
@@ -177,13 +179,13 @@ def main():
     if args.title:
         phone.screen("title")
         phone.tap(532, 2014, "Start shift")
-        time.sleep(.85)
+        time.sleep(0.85)
     for i in range(args.first - 1, args.last):
         if not play(phone, levels[i], ROUTES[i], args.speed):
             raise SystemExit("Check the captured board or failure before continuing.")
         if i < args.last - 1:
             phone.tap(498, 1630, "Next mission")
-            time.sleep(.85)
+            time.sleep(0.85)
     print("Played through", args.last, flush=True)
 
 

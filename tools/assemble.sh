@@ -22,8 +22,11 @@ run_step() {
 run_step import --import
 run_step rules --script tests/run.gd
 grep -q 'SIM .*0 failures' build/rules.log
+python3 tools/mutate.py | tee build/mutations.log
 run_step interaction --script tests/interaction.gd
 grep -q 'INTERACTION .*0 failures' build/interaction.log
+run_step medals --script tests/medals.gd
+grep -q 'MEDALS failures 0' build/medals.log
 run_step campaign --script tests/sweep.gd -- "${DEALS:-12}"
 grep -q 'SWEEP failures 0' build/campaign.log
 run_step endless --script tests/sweep.gd -- "${DEALS:-12}" endless

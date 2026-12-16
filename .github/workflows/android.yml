@@ -53,7 +53,7 @@ jobs:
           if [[ ! -w /dev/kvm ]]; then sudo setfacl -m "u:$(id -un):rw" /dev/kvm; fi
           tools/smoke.sh
           printf '### Android test build\n\nCommit `%s`\n\n' "$GITHUB_SHA" >> "$GITHUB_STEP_SUMMARY"
-          grep -hE '^(SIM |INTERACTION |SWEEP )' build/{rules,interaction,campaign,endless}.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
+          grep -hE '^(SIM |INTERACTION |SWEEP |MEDALS |Mutation check)' build/{rules,mutations,interaction,medals,campaign,endless}.log | sed 's/^/- /' >> "$GITHUB_STEP_SUMMARY"
           printf '\nOffline APK smoke test passed.\n\n' >> "$GITHUB_STEP_SUMMARY"
           cat dist/SHA256SUMS >> "$GITHUB_STEP_SUMMARY"
 

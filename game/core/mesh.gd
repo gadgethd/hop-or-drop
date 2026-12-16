@@ -6,7 +6,7 @@ const Director = preload("res://core/director.gd")
 const STEP = 0.1
 const TTL = 146
 const QUEUE_MAX = 3
-const DEAD = ["squall","fault","tide","cutter","push"]
+const DEAD = ["squall", "fault", "tide", "cutter", "push"]
 var level: Dictionary
 var seed_code: int
 var tick := 0
@@ -62,7 +62,7 @@ func _init(mission: Dictionary, code: int) -> void:
 	cells = int(level.cells)
 	retries = int(level.retries)
 	for k in sites:
-		terrain[k] = level.region.terrain_types.get(sites[k][3],{})
+		terrain[k] = level.region.terrain_types.get(sites[k][3], {})
 		links[k] = {}
 		queues[k] = []
 		next_free[k] = 0
@@ -71,7 +71,11 @@ func _init(mission: Dictionary, code: int) -> void:
 			arrived[k] = 0
 	for edge in level.edges:
 		if not edge.ends_with("!"):
-			var delay := int(level.rules.get("weak_ticks",23)) if edge.ends_with("~") else int(level.rules.get("clear_ticks",11))
+			var delay := (
+				int(level.rules.get("weak_ticks", 23))
+				if edge.ends_with("~")
+				else int(level.rules.get("clear_ticks", 11))
+			)
 			links[edge[0]][edge[1]] = delay
 			links[edge[1]][edge[0]] = delay
 	var director = Director.new()
@@ -82,11 +86,11 @@ func _init(mission: Dictionary, code: int) -> void:
 func cue(what: String, at := "", value := 0, detail := "") -> void:
 	if cues.size() >= 48:
 		cues.pop_front()
-	cues.append([what,at,value,detail])
+	cues.append([what, at, value, detail])
 
 
 func kind(key: String) -> String:
-	return terrain[key].get("kind",sites[key][3])
+	return terrain[key].get("kind", sites[key][3])
 
 
 func label(key: String) -> String:
@@ -94,7 +98,7 @@ func label(key: String) -> String:
 
 
 func cost(key: String) -> int:
-	return int(terrain[key].get("cost",2 if kind(key) == "peak" else 1))
+	return int(terrain[key].get("cost", 2 if kind(key) == "peak" else 1))
 
 
 func spend(placement := built) -> int:
@@ -119,7 +123,7 @@ func has_node(key: String) -> bool:
 
 
 func guarded(key: String) -> bool:
-	return tick < guards.get(key,0)
+	return tick < guards.get(key, 0)
 
 
 func hazard(key: String, include_warnings := false) -> Dictionary:
@@ -139,14 +143,14 @@ func hazard(key: String, include_warnings := false) -> Dictionary:
 
 
 func active(key: String) -> bool:
-	return has_node(key) and not hazard(key).get("kind","") in DEAD
+	return has_node(key) and not hazard(key).get("kind", "") in DEAD
 
 
 func is_open(path: String) -> bool:
 	for i in path.length():
 		if not active(path[i]):
 			return false
-		if i > 0 and not links[path[i-1]].has(path[i]):
+		if i > 0 and not links[path[i - 1]].has(path[i]):
 			return false
 	return true
 
@@ -172,21 +176,22 @@ func connected(target: String, avoid := "") -> bool:
 func has_backup(area: String) -> bool:
 	var avoid := ""
 	for k in area:
-		if not guarded(k) or kind(k)=="tide":
-			avoid+=k
+		if not guarded(k) or kind(k) == "tide":
+			avoid += k
 	for town in destinations:
-		if not connected(town,avoid):
+		if not connected(town, avoid):
 			return false
 	return true
 
 
 func can_relocate() -> bool:
-	if moves<=0: return false
+	if moves <= 0:
+		return false
 	var biggest := available()
 	for key in built:
-		biggest=maxi(biggest,available()+cost(key))
+		biggest = maxi(biggest, available() + cost(key))
 	for key in sites:
-		if key not in built and kind(key) not in ["town","source","guest"] and cost(key)<=biggest:
+		if key not in built and kind(key) not in ["town", "source", "guest"] and cost(key) <= biggest:
 			return true
 	return false
 
@@ -222,11 +227,11 @@ func command(action: String, key := "", dest := "") -> bool:
 				allowed = true
 		"guard":
 			if running and key.length() == 1 and key in built and cells > 0 and not guarded(key):
-				var e := hazard(key,true)
+				var e := hazard(key, true)
 				if not e.is_empty() and e.kind != "tide":
-					guards[key] = maxi(e.end + 15,tick + int(level.rules.get("guard_ticks",210)))
+					guards[key] = maxi(e.end + 15, tick + int(level.rules.get("guard_ticks", 210)))
 					cells -= 1
-					cue("filter" if e.kind in Director.NOISE else "guard",key)
+					cue("filter" if e.kind in Director.NOISE else "guard", key)
 					allowed = true
 		"resend":
 			if running and retries > 0:
@@ -236,18 +241,18 @@ func command(action: String, key := "", dest := "") -> bool:
 					redirects += 1
 					_clear_copies(packet.id)
 					packet.attempt += 1
-					packet.expires = maxi(tick + 108,packet.expires)
+					packet.expires = maxi(tick + 108, packet.expires)
 					learned.erase(packet.to)
 					_inject(packet)
 					_depart()
-					cue("resend","S",packet.id)
+					cue("resend", "S", packet.id)
 					allowed = true
 	if allowed:
 		if action == "start":
 			orders.clear()
 			for k in built:
-				orders.append([0,"place",k,""])
-		orders.append([tick,action,key,dest])
+				orders.append([0, "place", k, ""])
+		orders.append([tick, action, key, dest])
 	return allowed
 
 
@@ -260,23 +265,23 @@ func _edit(action: String, key: String, dest: String) -> bool:
 	if action == "move" or action == "lift":
 		if key not in built or (running and action == "lift"):
 			return false
-		edited = edited.replace(key,"")
+		edited = edited.replace(key, "")
 	if action != "lift":
 		var new_site := dest if action == "move" else key
-		if not sites.has(new_site) or new_site in built or kind(new_site) in ["source","town","guest"]:
+		if not sites.has(new_site) or new_site in built or kind(new_site) in ["source", "town", "guest"]:
 			return false
 		edited += new_site
 	if spend(edited) > level.budget:
 		return false
 	if running:
 		moves -= 1
-		peak_spend = maxi(peak_spend,spend(edited))
+		peak_spend = maxi(peak_spend, spend(edited))
 	else:
 		if history.size() == 80:
 			history.pop_front()
 		history.append(built)
 	built = edited
-	cue("undo" if action == "lift" else "place",dest if action == "move" else key)
+	cue("undo" if action == "lift" else "place", dest if action == "move" else key)
 	return true
 
 
@@ -284,7 +289,7 @@ func rescue_choice() -> Dictionary:
 	var best := {}
 	var score := -1
 	for p in messages:
-		var s := int(p.held)*4 + int(p.urgent)*2 + int(p.id in level.must)
+		var s := int(p.held) * 4 + int(p.urgent) * 2 + int(p.id in level.must)
 		if s > score and (p.held or p.direct or p.cause != ""):
 			best = p
 			score = s
@@ -307,8 +312,8 @@ func step() -> void:
 func _schedule() -> void:
 	for e in events:
 		if tick == e.warn:
-			Director.lock_target(e,built)
-			cue("mark",e.at,0,e.kind)
+			Director.lock_target(e, built)
+			cue("mark", e.at, 0, e.kind)
 		if tick == e.hit:
 			var affected := ""
 			for k in e.at:
@@ -317,28 +322,37 @@ func _schedule() -> void:
 				if e.kind in Director.NOISE:
 					next_free[k] = tick
 			if e.kind == "volunteer":
-				cue("online",e.at)
+				cue("online", e.at)
 			elif not affected.is_empty():
-				cue("down" if e.kind in DEAD else "jam",affected,0,e.kind)
+				cue("down" if e.kind in DEAD else "jam", affected, 0, e.kind)
 			elif not built.is_empty():
-				cue("evaded",e.at)
+				cue("evaded", e.at)
 		if tick == e.end:
 			if e.kind != "volunteer":
 				for k in e.at:
 					if active(k):
-						cue("online",k)
+						cue("online", k)
 			else:
-				cue("departed",e.at)
+				cue("departed", e.at)
 
 
 func target_of(id: int) -> String:
-	return level.targets[(id-1) % level.targets.length()]
+	return level.targets[(id - 1) % level.targets.length()]
 
 
 func _dispatch() -> void:
 	sent += 1
-	var p := {"id":sent,"to":target_of(sent),"born":tick,"expires":tick + TTL,
-		"urgent":sent in level.urgent,"attempt":0,"held":false,"cause":"","direct":false}
+	var p := {
+		"id": sent,
+		"to": target_of(sent),
+		"born": tick,
+		"expires": tick + TTL,
+		"urgent": sent in level.urgent,
+		"attempt": 0,
+		"held": false,
+		"cause": "",
+		"direct": false
+	}
 	messages.append(p)
 	_inject(p)
 
@@ -347,12 +361,12 @@ func _inject(p: Dictionary) -> void:
 	p.seen = "S"
 	p.held = false
 	p.cause = ""
-	var route: String = learned.get(p.to,"")
-	p.direct = learned.has(p.to) and is_open("S"+ route + p.to)
+	var route: String = learned.get(p.to, "")
+	p.direct = learned.has(p.to) and is_open("S" + route + p.to)
 	if p.direct:
 		direct_count += 1
-	cue("send","S",p.id,"direct" if p.direct else "flood")
-	_queue(p,"S","",route if p.direct else "",tick)
+	cue("send", "S", p.id, "direct" if p.direct else "flood")
+	_queue(p, "S", "", route if p.direct else "", tick)
 
 
 func _queue(p: Dictionary, at: String, trail: String, remaining: String, ready: int) -> void:
@@ -367,11 +381,11 @@ func _queue(p: Dictionary, at: String, trail: String, remaining: String, ready: 
 				worst = i
 		congested += 1
 		if worst < 0:
-			p.cause = label(at)+" queue filled"
+			p.cause = label(at) + " queue filled"
 			return
-		q[worst].p.cause = label(at)+" queue filled"
+		q[worst].p.cause = label(at) + " queue filled"
 		q.remove_at(worst)
-	q.append({"p":p,"path":trail,"left":remaining,"ready":ready,"rank":priority})
+	q.append({"p": p, "path": trail, "left": remaining, "ready": ready, "rank": priority})
 
 
 func _depart() -> void:
@@ -379,7 +393,7 @@ func _depart() -> void:
 		var q: Array = queues[k]
 		if q.is_empty():
 			continue
-		var incident: String = hazard(k).get("kind","")
+		var incident: String = hazard(k).get("kind", "")
 		if not has_node(k) or incident in DEAD:
 			for job in q:
 				job.p.cause = _blocked(k)
@@ -393,8 +407,8 @@ func _depart() -> void:
 			if incident in Director.NOISE and not item.p.urgent:
 				if item.p.cause.is_empty():
 					delayed += 1
-					item.p.cause = label(k)+" clogged"
-					cue("busy",k)
+					item.p.cause = label(k) + " clogged"
+					cue("busy", k)
 				if incident == "ghost" or tick % 83 != 0:
 					continue
 			if tick < next_free[k]:
@@ -429,18 +443,27 @@ func _depart() -> void:
 				p.cause = "Relay limit reached"
 				continue
 			var duration: int = links[k][neighbour] - int(p.direct)
-			if links[k][neighbour] == int(level.rules.get("weak_ticks",23)):
-				cue("weak",k)
-			flights.append({"p":p,"a":k,"b":neighbour,"leave":tick,"arrive":tick+duration,
-				"path":job.path,"left":following.substr(1) if not following.is_empty() else ""})
-	max_flights = maxi(max_flights,flights.size())
+			if links[k][neighbour] == int(level.rules.get("weak_ticks", 23)):
+				cue("weak", k)
+			flights.append(
+				{
+					"p": p,
+					"a": k,
+					"b": neighbour,
+					"leave": tick,
+					"arrive": tick + duration,
+					"path": job.path,
+					"left": following.substr(1) if not following.is_empty() else ""
+				}
+			)
+	max_flights = maxi(max_flights, flights.size())
 
 
 func _blocked(key: String) -> String:
-	var issue = hazard(key).get("kind","")
+	var issue = hazard(key).get("kind", "")
 	if issue == "":
-		return label(key)+" went offline"
-	return Director.NAMES[issue]+" at "+label(key)
+		return label(key) + " went offline"
+	return Director.NAMES[issue] + " at " + label(key)
 
 
 func _receive() -> void:
@@ -458,7 +481,7 @@ func _receive() -> void:
 		if k in p.seen:
 			duplicates += 1
 			continue
-		if p.get("done",false):
+		if p.get("done", false):
 			continue
 		# A relay that fails after sending cannot recall a packet already in flight.
 		if not active(k):
@@ -466,20 +489,20 @@ func _receive() -> void:
 			continue
 		p.seen += k
 		if k == p.to:
-			_deliver(p,f.path)
+			_deliver(p, f.path)
 		else:
-			cue("hop",k,f.path.length()+1,"priority" if p.urgent else "")
-			var turn: int = 1 if p.direct else 2 + ((p.id + k.unicode_at(0) + seed_code)%3)
-			turn += int(terrain[k].get("extra_turn_ticks",0))
-			_queue(p,k,f.path+k,f.left,tick+turn)
+			cue("hop", k, f.path.length() + 1, "priority" if p.urgent else "")
+			var turn: int = 1 if p.direct else 2 + ((p.id + k.unicode_at(0) + seed_code) % 3)
+			turn += int(terrain[k].get("extra_turn_ticks", 0))
+			_queue(p, k, f.path + k, f.left, tick + turn)
 
 
 func _clear_copies(id: int) -> void:
-	for i in range(flights.size()-1,-1,-1):
+	for i in range(flights.size() - 1, -1, -1):
 		if flights[i].p.id == id:
 			flights.remove_at(i)
 	for q in queues.values():
-		for i in range(q.size()-1,-1,-1):
+		for i in range(q.size() - 1, -1, -1):
 			if q[i].p.id == id:
 				q.remove_at(i)
 
@@ -491,15 +514,23 @@ func _deliver(p: Dictionary, trail: String) -> void:
 	arrived[p.to] += 1
 	total_delay += tick - p.born
 	learned[p.to] = trail
-	var save: bool = p.attempt > 0 or (p.urgent and tick-p.born >= 86)
+	var save: bool = p.attempt > 0 or (p.urgent and tick - p.born >= 86)
 	if save:
 		rescued += 1
-	last_delivery = {"id":p.id,"tick":tick,"ms":(tick-p.born)*100,"path":trail,
-		"to":p.to,"direct":p.direct,"priority":p.urgent,"saved":save}
+	last_delivery = {
+		"id": p.id,
+		"tick": tick,
+		"ms": (tick - p.born) * 100,
+		"path": trail,
+		"to": p.to,
+		"direct": p.direct,
+		"priority": p.urgent,
+		"saved": save
+	}
 	logbook.append(last_delivery)
 	_clear_copies(p.id)
 	messages.erase(p)
-	cue("rescue" if save or p.id in level.must else "deliver",p.to,p.id,"priority" if p.urgent else "")
+	cue("rescue" if save or p.id in level.must else "deliver", p.to, p.id, "priority" if p.urgent else "")
 
 
 func _moving(id: int) -> bool:
@@ -521,16 +552,29 @@ func _expire() -> void:
 			p.held = true
 			if p.direct:
 				learned.erase(p.to)
-			cue("held",p.to,p.id,p.cause)
+			cue("held", p.to, p.id, p.cause)
 		if tick >= p.expires:
 			missed += 1
 			last_loss = p.cause if p.cause != "" else "Link too slow"
-			logbook.append({"id":p.id,"tick":tick,"dropped":true,"reason":last_loss,"to":p.to,"priority":p.urgent})
-			cue("lost",p.to,p.id,last_loss)
+			logbook.append(
+				{
+					"id": p.id,
+					"tick": tick,
+					"dropped": true,
+					"reason": last_loss,
+					"to": p.to,
+					"priority": p.urgent
+				}
+			)
+			cue("lost", p.to, p.id, last_loss)
 			_clear_copies(p.id)
 			messages.erase(p)
 			if p.id in level.must:
-				_finish(false,"Coastwatch went silent",last_loss+". Resend the final call on the sheltered line.")
+				_finish(
+					false,
+					"Coastwatch went silent",
+					last_loss + ". Resend the final call on the sheltered line."
+				)
 				return
 
 
@@ -538,7 +582,7 @@ func _gap_reason(to: String) -> String:
 	for k in built:
 		if not active(k):
 			return _blocked(k)
-	return "No link to "+label(to)
+	return "No link to " + label(to)
 
 
 func _assess() -> void:
@@ -552,25 +596,27 @@ func _assess() -> void:
 	for p in messages:
 		urgent_left += int(p.urgent)
 	if delivered + remaining < level.need:
-		_finish(false,"Too many drops",_tip())
+		_finish(false, "Too many drops", _tip())
 	elif urgent_done + urgent_left < level.priority:
-		_finish(false,"Priority calls lost",_tip())
+		_finish(false, "Priority calls lost", _tip())
 	elif remaining == 0:
 		for k in destinations:
 			if arrived[k] == 0:
-				_finish(false,label(k)+" was isolated","Reach every flag. Move a relay before the next call.")
+				_finish(
+					false, label(k) + " was isolated", "Reach every flag. Move a relay before the next call."
+				)
 				return
-		_finish(true,"All stations heard",level.success)
+		_finish(true, "All stations heard", level.success)
 
 
 func _tip() -> String:
 	if "clogged" in last_loss or "queue" in last_loss:
-		return last_loss+". Filter early or give the next flood another way out."
+		return last_loss + ". Filter early or give the next flood another way out."
 	if "tide" in last_loss.to_lower():
-		return last_loss+". Use the inland route until the water falls."
+		return last_loss + ". Use the inland route until the water falls."
 	if "No link" in last_loss:
-		return last_loss+". Join the gaps before launching the next shift."
-	return last_loss+". Guard the marked relay or resend over a backup."
+		return last_loss + ". Join the gaps before launching the next shift."
+	return last_loss + ". Guard the marked relay or resend over a backup."
 
 
 func _finish(success: bool, why: String, note: String) -> void:
@@ -583,9 +629,10 @@ func _finish(success: bool, why: String, note: String) -> void:
 
 
 func mean_label() -> String:
-	if not delivered: return "—"
+	if not delivered:
+		return "—"
 	# Round upwards to hundredths so a just-missed medal never reads as earned.
-	return "%.2fs" % (ceili(total_delay*10.0/delivered)*.01)
+	return "%.2fs" % (ceili(total_delay * 10.0 / delivered) * .01)
 
 
 func medals() -> int:
@@ -606,25 +653,31 @@ func score() -> int:
 
 
 func snapshot() -> Dictionary:
-	return {"tick":tick,"code":seed_code,"number":level.number,"orders":orders.duplicate(true)}
+	return {"tick": tick, "code": seed_code, "number": level.number, "orders": orders.duplicate(true)}
 
 
 func replay(data: Dictionary) -> bool:
 	# Local saves store decisions, not a mutable graph with inter-object references.
-	if not data.get("orders") is Array or typeof(data.get("tick")) not in [TYPE_INT,TYPE_FLOAT]:
+	if not data.get("orders") is Array or typeof(data.get("tick")) not in [TYPE_INT, TYPE_FLOAT]:
 		return false
 	if int(data.tick) > 5000 or int(data.tick) < 0 or data.orders.size() > 4096:
 		return false
 	for op in data.orders:
-		if not op is Array or op.size()!=4 or not op[1] is String or not op[2] is String or not op[3] is String:
+		if (
+			not op is Array
+			or op.size() != 4
+			or not op[1] is String
+			or not op[2] is String
+			or not op[3] is String
+		):
 			return false
-		if typeof(op[0]) not in [TYPE_INT,TYPE_FLOAT] or op[0]<tick or op[0]>data.tick:
+		if typeof(op[0]) not in [TYPE_INT, TYPE_FLOAT] or op[0] < tick or op[0] > data.tick:
 			return false
 		while tick < op[0]:
 			if not running:
 				return false
 			step()
-		if not command(op[1],op[2],op[3]):
+		if not command(op[1], op[2], op[3]):
 			return false
 	while tick < data.tick:
 		if not running:

@@ -14,7 +14,7 @@ func _init() -> void:
 
 func add_pack(pack: Dictionary) -> void:
 	# Expand optional site classes once. The shadow data is immutable in play.
-	pack.terrain_types=pack.get("terrain_types",{})
+	pack.terrain_types = pack.get("terrain_types", {})
 	var levels: Array = pack.missions
 	pack.erase("missions")
 	pack.first = missions.size()
@@ -23,15 +23,28 @@ func add_pack(pack: Dictionary) -> void:
 	for level in levels:
 		level.region = pack
 		level.number = missions.size()
-		level.map_art = level.get("map_art",pack.art.get("map_prefix","map_")+level.id)
-		level.rules = pack.get("rules",{}).duplicate(true)
-		level.rules.merge(level.get("overrides",{}),true)
+		level.map_art = level.get("map_art", pack.art.get("map_prefix", "map_") + level.id)
+		level.rules = pack.get("rules", {}).duplicate(true)
+		level.rules.merge(level.get("overrides", {}), true)
 		level.targets = level.get("targets", "T")
 		# JSON stores numbers as floats. Variant membership in an Array
 		# is type-sensitive, so normalise dispatch indices before use.
 		level.urgent = level.urgent.map(func(x): return int(x))
 		level.must = level.get("must", []).map(func(x): return int(x))
-		for k in ["budget","par","moves","cells","retries","limit","packets","gap","need","priority","speed_par","risk"]:
+		for k in [
+			"budget",
+			"par",
+			"moves",
+			"cells",
+			"retries",
+			"limit",
+			"packets",
+			"gap",
+			"need",
+			"priority",
+			"speed_par",
+			"risk"
+		]:
 			level[k] = int(level[k])
 		missions.append(level)
 
@@ -56,7 +69,7 @@ func endless(index: int, shift_seed: int) -> Dictionary:
 	# a tested plan. Carry points forward, never carry damage forward.
 	var pool := range(5, missions.size())
 	var pick: int = pool[(shift_seed + index * 3) % pool.size()]
-	return shift_board(pick,index,shift_seed)
+	return shift_board(pick, index, shift_seed)
 
 
 func shift_board(pick: int, index: int, shift_seed: int) -> Dictionary:

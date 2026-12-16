@@ -1,6 +1,8 @@
 """Compare a second Cycles bake with the 8-bit runtime artwork, without image editing."""
-from pathlib import Path
+
 import argparse
+from pathlib import Path
+
 from PIL import Image, ImageChops
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -22,7 +24,7 @@ def verify(folder):
             largest = max(delta, largest)
             print(image.name, source.size, "max channel change", delta)
     print(f"{len(sources)} files, {different}/{total} channel values changed, maximum {largest}/255")
-    if len(sources) < 33 or largest > 1 or different / total > .0002:
+    if len(sources) < 33 or largest > 1 or different / total > 0.0002:
         raise SystemExit("Inspect render differences before updating the runtime art.")
 
 

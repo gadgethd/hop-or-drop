@@ -2,17 +2,26 @@ extends RefCounted
 
 ## Draw once at setup. Only the choice among legal target sites depends on
 ## the board, and that decision is locked at warning time.
-const COST = {"squall":1,"fault":1,"tide":2,"festival":2,"cutter":2,"ghost":2,"push":3,"volunteer":0}
-const ENEMY = ["cutter","ghost","push"]
-const NOISE = ["festival","ghost"]
+const COST = {
+	"squall": 1, "fault": 1, "tide": 2, "festival": 2, "cutter": 2, "ghost": 2, "push": 3, "volunteer": 0
+}
+const ENEMY = ["cutter", "ghost", "push"]
+const NOISE = ["festival", "ghost"]
 const NAMES = {
-	"squall":"Squall","fault":"Power fault","tide":"High tide","festival":"Festival",
-	"cutter":"Cutter","ghost":"Ghost traffic","push":"Blackout push","volunteer":"Volunteer"
+	"squall": "Squall",
+	"fault": "Power fault",
+	"tide": "High tide",
+	"festival": "Festival",
+	"cutter": "Cutter",
+	"ghost": "Ghost traffic",
+	"push": "Blackout push",
+	"volunteer": "Volunteer"
 }
 const TAUNTS = {
-	"cutter":["Nice view. Shame about the signal.","One less light on the hill.","How long can you hold that roof?"],
-	"ghost":["Which voice is real?","Hear that? A thousand of me.","Try to find the real call."],
-	"push":["One tower. Mine.","Your valley goes quiet now.","There’s only room for my signal."]
+	"cutter":
+	["Nice view. Shame about the signal.", "One less light on the hill.", "How long can you hold that roof?"],
+	"ghost": ["Which voice is real?", "Hear that? A thousand of me.", "Try to find the real call."],
+	"push": ["One tower. Mine.", "Your valley goes quiet now.", "There’s only room for my signal."]
 }
 var spent := 0
 var state := 1
@@ -58,15 +67,25 @@ func make(level: Dictionary, code: int) -> Array:
 		var line := ""
 		if kind in ENEMY:
 			line = TAUNTS[kind][roll(TAUNTS[kind].size())]
-		events.append({"kind":kind, "warn":maxi(0, hit - lead), "hit":hit,
-			"end":hit + span, "choices":order, "at":order[0], "line":line, "locked":false})
+		events.append(
+			{
+				"kind": kind,
+				"warn": maxi(0, hit - lead),
+				"hit": hit,
+				"end": hit + span,
+				"choices": order,
+				"at": order[0],
+				"line": line,
+				"locked": false
+			}
+		)
 	events.sort_custom(func(a, b): return a.hit < b.hit)
 	return events
 
 
 static func lock_target(event: Dictionary, built: String) -> void:
 	event.locked = true
-	if event.kind in ["cutter","ghost","festival","fault"]:
+	if event.kind in ["cutter", "ghost", "festival", "fault"]:
 		for choice in event.choices:
 			if choice in built:
 				event.at = choice

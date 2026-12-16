@@ -1,5 +1,6 @@
 #!/usr/bin/env python3
 """Verify the actual APK zip. --match-imports is for the machine doing the export."""
+
 import argparse
 import json
 import re
@@ -18,13 +19,22 @@ def audit(path, match):
     with zipfile.ZipFile(path) as archive:
         files = set(archive.namelist())
         require(len(files) == len(archive.infolist()), "Duplicate archive entry")
-        require(not any(n.startswith("assets/tests/") or n.endswith(
-            (".keystore", ".p12", ".jks", ".blend")) for n in files), "Private or test content")
+        require(
+            not any(
+                n.startswith("assets/tests/") or n.endswith((".keystore", ".p12", ".jks", ".blend"))
+                for n in files
+            ),
+            "Private or test content",
+        )
         for abi in ["arm64-v8a", "x86_64"]:
             require("lib/" + abi + "/libgodot_android.so" in files, "Missing Godot library " + abi)
         require("assets/project.binary" in files, "No Godot project")
-        for folder, suffix in [("campaign", "*.json"), ("fonts", "*.txt"), ("credits", "*.txt"),
-                               ("audio", "bank.json")]:
+        for folder, suffix in [
+            ("campaign", "*.json"),
+            ("fonts", "*.txt"),
+            ("credits", "*.txt"),
+            ("audio", "bank.json"),
+        ]:
             for asset in (GAME / folder).glob(suffix):
                 name = asset.relative_to(GAME).as_posix()
                 require(asset.read_bytes() == archive.read("assets/" + name), "Data mismatch " + name)
@@ -36,33 +46,42 @@ def audit(path, match):
         required = {"art/title.png", "art/blackout.png", "art/tower.png"}
         for name in regions:
             pack = json.loads(archive.read("assets/campaign/" + name + ".json"))
-            require("score_" + pack["music"] in audio and "air_" + pack["ambience"] in audio,
-                    "Missing regional audio " + name)
+            require(
+                "score_" + pack["music"] in audio and "air_" + pack["ambience"] in audio,
+                "Missing regional audio " + name,
+            )
             for level in pack["missions"]:
                 levels.append(level["id"])
                 default = pack["art"].get("map_prefix", "map_") + level["id"]
                 required.add("art/" + level.get("map_art", default) + ".png")
         require(len(set(levels)) == len(levels) >= 12, "Mission list")
         require(len(audio) >= 35 and sum(v["loop"] for v in audio.values()) >= 9, "Audio inventory")
-        required.update("art/cutter%d.png" % i for i in range(1, 7))
+        required.update(f"art/cutter{i}.png" for i in range(1, 7))
         required.update("audio/" + a["file"] for a in audio.values())
         for folder in ("art", "audio", "fonts"):
             for meta in (GAME / folder).glob("*.import"):
                 src = meta.with_suffix("")
-                require(src.exists() and src.stat().st_size > 150, "Missing source or LFS pointer " + src.name)
+                require(
+                    src.exists() and src.stat().st_size > 150, "Missing source or LFS pointer " + src.name
+                )
                 required.add(src.relative_to(GAME).as_posix())
         for name in sorted(required):
             metadata = archive.read("assets/" + name + ".import").decode()
-            paths = re.findall(r'^path(?:\.\w+)?="res://([^"]+)"', metadata, re.M)
+            paths = re.findall(r'^path(?:\.\w+)?="res://([^"]+)"', metadata, re.MULTILINE)
             require(paths, "No import for " + name)
             for imported in paths:
                 require(imported.startswith(".godot/imported/") and ".." not in imported, "Unexpected path")
                 item = "assets/" + imported
                 require(archive.getinfo(item).file_size > 100, "Empty import for " + name)
                 if match:
-                    require(archive.read(item) == (GAME / imported).read_bytes(), "Payload mismatch for " + name)
-        print(f"APK verified. {len(levels)} missions, {len(audio)} sounds, {len(required)} imports"
-              + (" matched byte for byte" if match else " resolved") + ", notices and both ABIs")
+                    require(
+                        archive.read(item) == (GAME / imported).read_bytes(), "Payload mismatch for " + name
+                    )
+        print(
+            f"APK verified. {len(levels)} missions, {len(audio)} sounds, {len(required)} imports"
+            + (" matched byte for byte" if match else " resolved")
+            + ", notices and both ABIs"
+        )
 
 
 if __name__ == "__main__":

@@ -1,4 +1,5 @@
 """Complete the Android resource table before alignment and signing."""
+
 import sys
 from zipfile import ZIP_DEFLATED, ZipFile, ZipInfo
 
