@@ -2,6 +2,7 @@
 """Verify the actual APK zip. --match-imports is for the machine doing the export."""
 
 import argparse
+import hashlib
 import json
 import re
 import zipfile
@@ -13,6 +14,23 @@ GAME = Path(__file__).resolve().parents[1] / "game"
 def require(yes, message):
     if not yes:
         raise SystemExit(message)
+
+
+def content_digest(archive):
+    """Compare exports across clean machines, ignoring index order and signing."""
+    digest = hashlib.sha256()
+    # These files describe the other entries. Godot enumerates the sparse
+    # index in filesystem order. Every referenced asset is hashed separately.
+    ignore = {
+        "assets/assets.sparsepck",
+        "META-INF/MANIFEST.MF",
+        "META-INF/HOP-TEST.SF",
+        "META-INF/HOP-TEST.RSA",
+    }
+    for name in sorted(set(archive.namelist()) - ignore):
+        digest.update(name.encode("utf-8") + b"\0")
+        digest.update(hashlib.sha256(archive.read(name)).digest())
+    return digest.hexdigest()
 
 
 def audit(path, match):
@@ -29,6 +47,7 @@ def audit(path, match):
         for abi in ["arm64-v8a", "x86_64"]:
             require("lib/" + abi + "/libgodot_android.so" in files, "Missing Godot library " + abi)
         require("assets/project.binary" in files, "No Godot project")
+        require("assets/assets.sparsepck" in files, "No Godot asset index")
         for folder, suffix in [
             ("campaign", "*.json"),
             ("fonts", "*.txt"),
@@ -83,6 +102,7 @@ def audit(path, match):
             + (" matched byte for byte" if match else " resolved")
             + ", notices and both ABIs"
         )
+        print("Content SHA-256", content_digest(archive))
 
 
 if __name__ == "__main__":
