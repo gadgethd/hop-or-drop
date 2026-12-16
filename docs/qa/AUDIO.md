@@ -28,16 +28,22 @@ For controls, the analyser requires a nonzero peak in all five expected playback
 
 ## Observations
 
-A local APK run with the same regional beds and rescue effect measured the following values. Amplitudes depend on the Android mixer and the type of capture. The timing measures are digital, with no inference about acoustic loudness.
+The [final local APK pass](measurements/audio-api35.txt) on 16 December 2026 measured the following values. Amplitudes depend on the Android mixer and the type of capture. The timing measures are digital, with no inference about acoustic loudness.
 
 | Test | Observation |
 | --- | --- |
 | Faders at zero, master mute, Home | Digital silence throughout the sampled windows, including a sound-check attempt while muted |
-| Default, isolated rescue, return | Peaks of −14.34, −5.69 and −13.49 dBFS respectively |
-| Rescue identity | 0.999946 correlation |
-| Teesside score | 48.000479 s, seam 0.999956, repeat 0.999953 |
-| Estuary | 28.000271 s, seam 0.999670, repeat 0.999941 |
+| Default, isolated rescue, return | Peaks of −12.55, −5.72 and −14.46 dBFS respectively |
+| Rescue identity | 0.999213 correlation |
+| Teesside score | 48.000479 s, seam 0.999919, repeat 0.999928 |
+| Estuary | 28.000271 s, seam 0.999696, repeat 0.999928 |
 
-The first longer recording used Android's separate remote-submix volume and was interrupted before the ambience segment finished. The checks above use three complete playback captures. A second set can be taken directly from the downloaded artifact with the same tools.
+The first longer recording used Android's separate remote-submix volume and was interrupted before the ambience segment finished. The checks above use three complete playback captures. The [muted Settings screen](../screenshots/mute.png) shows the sound check responding without playback. All three captures finished with the default mix restored.
 
 [Source checks](../../audio/check.py) decoded all 27 effects and nine loops, including final-call audio. Highest peak was −3.22 dBFS. The largest stereo-to-mono RMS change was 0.404 dB. The largest loop boundary step was 0.003252 of full scale. Every one-shot retained energy within the test band. The full regional set was checked for decoded joins, loop flags and matching imports. The two Teesside beds received the extra on-device waveform check. No physical speaker, headphone listening test or vibration-strength assessment was available.
+
+## Coastwatch in play
+
+For the [gameplay clip](../gameplay.mp4), the source was the Android stereo playback stream at 48 kHz on the tall emulator. The cuts keep the recorded samples at their original speed, using the measured audio start offset for each captured section. Very short fades at the edits avoid clicks. The final decoded file is 38.4 seconds, peaks at −3.23 dBFS and includes the full victory phrase.
+
+The mandatory call matched the original cue at 13.073 seconds in the uncut last section (0.98141 normalised correlation) and 30.132 seconds in the final video (0.98146). The Cutter cue matched at 9.978 seconds (0.89811) and the win cue at 34.916 seconds (0.88897) in the edited clip. These are matches inside an active mix. The isolated bus tests above use stricter thresholds.
