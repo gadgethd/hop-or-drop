@@ -29,7 +29,10 @@ jobs:
           java-version: '21.0.12+8'
 
       - name: Install Godot 4.8 and verify both SHA-256 digests
-        run: tools/get-godot.sh
+        run: |
+          tools/get-godot.sh
+          # The extracted editor and Android templates are all this job needs.
+          rm .work/godot-4.8/downloads/{Godot_v4.8-stable_linux.x86_64.zip,Godot_v4.8-stable_export_templates.tpz}
 
       - name: Bootstrap Android command-line tools 19.0 and install SDK packages
         shell: bash
@@ -44,6 +47,7 @@ jobs:
               -o "$tmp/tools.zip"
             echo "7ec965280a073311c339e571cd5de778b9975026cfcbe79f2b1cdcb1e15317ee  $tmp/tools.zip" | sha256sum -c -
             unzip -q "$tmp/tools.zip" -d "$tmp"
+            rm "$tmp/tools.zip"
             mkdir -p "$ANDROID_HOME/cmdline-tools"
             mv "$tmp/cmdline-tools" "$cli"
           fi
@@ -55,6 +59,25 @@ jobs:
           "$ANDROID_HOME/emulator/emulator" -no-window -no-audio -version | sed -n "1p"
           grep '^Pkg.Revision' "$ANDROID_HOME/platform-tools/source.properties" \
             "$ANDROID_HOME/system-images/android-35/google_apis/x86_64/source.properties"
+
+      - name: Reserve disk space for the Android 15 emulator
+        if: runner.environment == 'github-hosted'
+        shell: bash
+        run: |
+          # The system image reserves 6 GiB plus 20% headroom, even for one
+          # test app. Godot ships precompiled libraries for both architectures.
+          # Only reclaim unused NDK packages on the disposable hosted VM.
+          free_mib="$(df -Pm . | awk 'NR==2 {print $4}')"
+          if (( free_mib < 10240 )); then
+            ndks=()
+            for dir in "$ANDROID_HOME"/ndk/[0-9]*; do
+              if [[ -f "$dir/package.xml" ]]; then ndks+=("ndk;${dir##*/}"); fi
+            done
+            if (( ${#ndks[@]} )); then
+              "$ANDROID_HOME/cmdline-tools/19.0/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --uninstall "${ndks[@]}"
+            fi
+          fi
+          df -h .
 
       - name: Test rules, controls, every campaign and Endless deal, then export and sign
         shell: bash

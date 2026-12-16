@@ -45,7 +45,15 @@ adb -P "$ANDROID_ADB_SERVER_PORT" --one-device emulator-5592 server nodaemon >/d
 server_pid=$!
 avdmanager create avd -n HopDropSmoke -d pixel_7 -k "$image" <<<no
 kill -0 "$server_pid"
-sed -i -E 's/^hw.lcd.width *=.*/hw.lcd.width=720/; s/^hw.lcd.height *=.*/hw.lcd.height=1280/; s/^hw.lcd.density *=.*/hw.lcd.density=320/' "$ANDROID_AVD_HOME/HopDropSmoke.avd/config.ini"
+# API 35 enforces a 6 GiB data partition. No separate SD card is needed.
+config="$ANDROID_AVD_HOME/HopDropSmoke.avd/config.ini"
+sed -i -E '/^(hw\.lcd\.(width|height|density)|hw\.sdCard|sdcard\.size) *=/d' "$config"
+cat >>"$config" <<'AVD'
+hw.lcd.width=720
+hw.lcd.height=1280
+hw.lcd.density=320
+hw.sdCard=no
+AVD
 emulator -avd HopDropSmoke -port 5592 -no-window -gpu swangle -feature -Vulkan \
   -no-audio -no-boot-anim -no-snapshot -no-metrics -no-passive-gps \
   -cores 2 -memory 2304 -camera-front none -camera-back none \
@@ -66,6 +74,7 @@ phone shell input keyevent KEYCODE_WAKEUP
 phone shell wm dismiss-keyguard
 phone shell wm size
 phone shell wm density
+phone shell df -h /data
 phone shell settings put secure immersive_mode_confirmations confirmed
 phone shell cmd connectivity airplane-mode enable
 phone shell svc wifi disable
