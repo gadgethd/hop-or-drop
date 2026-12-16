@@ -45,6 +45,10 @@ def setup(seed=42, samples=12, warm=1):
     sc.render.film_transparent = True
     sc.render.image_settings.file_format = "PNG"
     sc.render.image_settings.color_mode = "RGBA"
+    # Keep the authoring machine's paths out of PNG metadata, including
+    # exports made just after saving an editable scene.
+    sc.render.use_stamp_filename = False
+    sc.render.use_stamp_hostname = False
     sc.render.resolution_percentage = 100
     sc.render.image_settings.compression = 36
     sc.view_settings.view_transform = "Standard"
@@ -113,7 +117,14 @@ def bake(name, proof=False):
 
 def save(path):
     bpy.context.preferences.filepaths.save_version = 0
-    bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True)
+    # The Shading workspace opens an embedded file browser at the OS
+    # home directory by default. A relative folder travels with the kit.
+    for screen in bpy.data.screens:
+        for area in screen.areas:
+            for space in area.spaces:
+                if space.type == "FILE_BROWSER" and space.params:
+                    space.params.directory = b"//"
+    bpy.ops.wm.save_as_mainfile(filepath=str(path), compress=True, copy=True)
 
 
 def kit():
