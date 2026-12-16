@@ -129,6 +129,11 @@
     "frames": 37120,
     "loop": false
   },
+  "last_call": {
+    "file": "last_call.wav",
+    "frames": 32960,
+    "loop": false
+  },
   "score_blackout": {
     "file": "score_blackout.ogg",
     "frames": 512000,

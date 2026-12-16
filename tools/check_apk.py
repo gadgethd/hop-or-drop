@@ -55,7 +55,8 @@ def audit(path, match):
                 default = pack["art"].get("map_prefix", "map_") + level["id"]
                 required.add("art/" + level.get("map_art", default) + ".png")
         require(len(set(levels)) == len(levels) >= 12, "Mission list")
-        require(len(audio) >= 35 and sum(v["loop"] for v in audio.values()) >= 9, "Audio inventory")
+        require(len(audio) >= 36 and sum(v["loop"] for v in audio.values()) >= 9, "Audio inventory")
+        require("last_call" in audio, "Missing Coastwatch call sign")
         required.update(f"art/cutter{i}.png" for i in range(1, 7))
         required.update("audio/" + a["file"] for a in audio.values())
         for folder in ("art", "audio", "fonts"):

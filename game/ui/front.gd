@@ -379,6 +379,12 @@ func _status() -> void:
 	for i in 3:
 		var item: Array = stats[i]
 		var x := float([50, 259, 511][i])
+		if i == 2 and sim.sent in m.must:
+			var final_home: bool = sim.last_delivery.get("id", -1) == sim.sent
+			var cue := MINT if final_home else HONEY
+			glyph("check" if final_home else "urgent", Vector2(x, y), 32, cue)
+			txt("FINAL CALL", x + 24, y, 22, cue, MONO)
+			continue
 		glyph(item[0], Vector2(x, y), 32, item[1])
 		var fraction: String = "%d/%d" % [item[2], item[3]]
 		if item[2] >= item[3] and i < 2:
@@ -451,7 +457,9 @@ func _event_panel(incident: Dictionary, y: float) -> void:
 		else:
 			line = "Guard the site or use a second route."
 	if sim.level.id == "01":
-		line = "Tap Guard to keep %s online. Or add a second relay." % targets[0]
+		line = "Tap Guard to keep %s online." % targets[0]
+		if not sim.has_backup(incident.at) and sim.can_relocate():
+			line += " Or add a second relay."
 	elif sim.level.id == "02" and incident.at == "C":
 		line = (
 			"Guard Terrace. Every route to Shelter uses it."
@@ -474,17 +482,37 @@ func _event_panel(incident: Dictionary, y: float) -> void:
 		else:
 			line = "No cells or resends left. Wait for the line to return."
 	if sim.level.id == "03" and sim.sent == sim.level.packets and incident.at == "B":
-		if sim.cells:
-			line = "Final call! Guard Ridge now to keep it online."
-		elif sim.retries and sim.has_backup("B"):
-			line = "Final call! Resend by the cottages if the ridge falls."
-		else:
-			line = "Final call! The ridge can still get it through before impact."
+		line = _coastwatch()
 	txt(label, 137, y + 35, 28, c, BOLD, 0, 435)
 	paragraph(line, 138, y + 77, 447, 21, WHITE, TEXT, false, 2)
 	panel(Rect2(590, y + 18, 100, 87), Color("0b1d2a"), 17, c, 2)
 	txt("IN" if before else "LEFT", 640, y + 39, 18, c, MONO, 1)
 	txt("%ds" % time, 640, y + 74, 32, WHITE, HEAVY, 1)
+
+
+func _coastwatch() -> String:
+	# An outgoing hop survives a power cut. Never recommend spending a
+	# cell or recalling a letter that is already clear of the ridge.
+	for f in sim.flights:
+		if f.p.id in sim.level.must and f.b == f.p.to:
+			return "Clear of %s! The final call is on its last hop." % sim.label(f.a)
+	if sim.last_delivery.get("id", -1) in sim.level.must:
+		return "Coastwatch has the final call."
+	var held := false
+	for p in sim.messages:
+		if p.id in sim.level.must:
+			held = p.held
+	if held and not sim.retries:
+		return "Final call held. No resends left."
+	if held and sim.connected("T"):
+		return "Final call held! Tap Resend to find a live route."
+	if sim.cells:
+		return "Final call! Guard Ridge now to keep it online."
+	if sim.retries and sim.has_backup("B"):
+		return "Final call! If it’s held, resend via Cottages."
+	if not sim.active("B"):
+		return "Ridge is dark. Link the cottages for the final call."
+	return "Final call! It can still leave Ridge before impact."
 
 
 func _radio_note(y: float) -> void:

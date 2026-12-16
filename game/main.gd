@@ -369,13 +369,23 @@ func _cues() -> void:
 		if e[0] not in ["hop", "weak"]:
 			repaint = true
 		var key: String = e[1]
-		if e[0] not in ["win", "loss"]:
+		if e[0] == "send" and e[2] in sim.level.must:
+			radio.play("last_call", 0, true)
+			_effect(key, Front.HONEY, "FINAL CALL", .82)
+		elif e[0] not in ["win", "loss"]:
 			radio.react(e)
 		match e[0]:
 			"place", "hop":
 				_effect(key, Front.MINT)
 			"send":
-				if e[2] == 1:
+				if e[2] in sim.level.must:
+					_ticker(
+						"FINAL CALL   /   COASTWATCH",
+						"Get this one home to finish the shift.",
+						Front.HONEY,
+						2.3
+					)
+				elif e[2] == 1:
 					_ticker(
 						"FLOOD   /   FIRST CALL",
 						"Your first packet fans out. Watch for the reply.",
@@ -613,7 +623,7 @@ func _site(key: String) -> void:
 		):
 			_command("guard", key)
 		elif sim.running and sim.moves <= 0:
-			tell("No moves left. Guard the line or resend.")
+			tell("No moves left. This mast stays here.")
 		else:
 			selected = key
 			radio.play("tap")

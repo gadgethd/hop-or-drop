@@ -1,5 +1,7 @@
 extends SceneTree
 
+const Plans = preload("res://tests/plans.gd")
+
 ## Controller and audio integration in an isolated profile. Android acceptance
 ## is a second test, using actual app installs, touch input and media capture.
 var app
@@ -48,7 +50,8 @@ func _exercise():
 	check(app.is_node_ready() and app.page == "title", "title ready")
 	check(app.profile.open == 0 and not app.profile.wins, "clean installation")
 	var radio = app.radio
-	check(radio.effects.size() == 26 and radio.voices.size() == 10, "finite effect pool")
+	check(radio.effects.size() == 27 and radio.voices.size() == 10, "finite effect pool")
+	check(radio.effects.has("last_call"), "Coastwatch call sign")
 	for name in ["Music", "Effects", "Ambient"]:
 		check(AudioServer.get_bus_index(name) > 0, "bus " + name)
 	check(AudioServer.get_bus_effect(0, 0) is AudioEffectHardLimiter, "master limiter")
@@ -178,6 +181,26 @@ func _exercise():
 	check(app.deal == 0, "recall highest score")
 	app._do("deal_start")
 	check(app.bank == 0 and app.sim.seed_code == 17 and app.profile.best == best, "replay starts at zero")
+	app._begin(2)
+	for key in "AB":
+		app._site(key)
+	app._do("start")
+	var run = app.sim
+	while run.running and run.tick < 1129:
+		run.step()
+		if run.tick % 7 == 0:
+			Plans.act(run)
+		run.cues.clear()
+	app.front.sim = run
+	check(run.sent == 23 and not run.active("B") and run.running, "final hop as Ridge goes dark")
+	check(
+		app.front._coastwatch().begins_with("Clear of Ridge!"), "no recall advice for an airborne final call"
+	)
+	while run.running and run.tick < 1400:
+		run.step()
+	check(
+		run.won and run.last_delivery.id == 23 and run.last_delivery.tick == 1132, "Coastwatch timed finish"
+	)
 	radio.silence()
 	# Let the mixer drain the queued play/stop requests from the accelerated run.
 	var until := Time.get_ticks_msec() + 240
@@ -190,4 +213,4 @@ func _exercise():
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
 	print("INTERACTION | %d checks, %d failures" % [checks, failures])
-	quit(1 if failures or checks < 52 else 0)
+	quit(1 if failures or checks < 56 else 0)

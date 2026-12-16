@@ -81,9 +81,10 @@ func _draw() -> void:
 		reserved.clear()
 		_pulses()
 		_weather()
-		_packets()
 		_incidents()
 		_effects()
+		# Keep the actual mail in view even at a busy relay or timer.
+		_packets()
 		if host.preview and not host.dragged and host.hold_time < .345 and motion:
 			var around: Vector2 = centres[host.preview]
 			ring(around, _radius() + 6, HONEY, 5, -PI * .5, TAU * (host.hold_time / .345) - PI * .5)
@@ -353,6 +354,13 @@ func _packets() -> void:
 			glow(p, 49, c, .79)
 		if not f.p.direct:
 			ring(p, 26 + 7 * n, col(c, .84), 2.8)
+		if f.p.id in sim.level.must:
+			# A second, steady gold outline remains in reduced motion.
+			ring(p, 29, INK, 6.5)
+			ring(p, 29, HONEY, 3.2)
+			if motion:
+				var phase := fposmod(clock * 1.75, 1.)
+				ring(p, 34 + phase * 19, col(HONEY, 1. - phase), 4.0)
 		if urgent:
 			draw_circle(p, 24, INK)
 			poly([p + Vector2(0, -23), p + Vector2(22, 0), p + Vector2(0, 23), p + Vector2(-22, 0)], HONEY)

@@ -297,6 +297,20 @@ def darkness():
     save("score_blackout", space(out, 0.18, 0.41), 0.49, True, 0.095)
 
 
+def coastwatch():
+    # Two keyed bursts from the estuary, answered by the horn fifth.
+    # End before the first hop. The brighter rescue cadence answers it.
+    call = buf(1.03)
+    for start, pitch in [(0.008, 69), (0.173, 74)]:
+        t = clock(0.145)
+        f = hz(pitch)
+        tone = wave(f, t, 0.16 * wave(6.0, t)) + 0.36 * wave(2.01 * f, t)
+        put(call, start, tone * env(t, 0.012, 0.041), 0.61)
+    put(call, 0.116, note(50, 0.90, "horn"), 0.58)
+    put(call, 0.194, note(62, 0.73, "horn"), 0.38)
+    save("last_call", call, 0.62)
+
+
 def fx():
     def chord(name, keys, spacing, gain=0.59, style="tine", duration=0.83):
         out = buf(len(keys) * spacing + duration + 0.18)
@@ -421,6 +435,7 @@ def fx():
 
 if __name__ == "__main__":
     fx()
+    coastwatch()
     darkness()
     for i, (theme, amb) in enumerate(
         zip(["tees", "pennines", "cymru", "highlands"], ["estuary", "moor", "tide", "glen"])
