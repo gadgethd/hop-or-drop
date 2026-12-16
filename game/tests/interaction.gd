@@ -86,6 +86,7 @@ func _exercise():
 	touch(a, false, 0, true)
 	check(app.sim.built == "" and "Rooftop" in app.notice, "long-press DOWN must never spend")
 	touch(a, true)
+	check(app.notice_time == 0, "clear old survey copy on the next gesture")
 	drag(a + Vector2(48, 0))
 	touch(a, false)
 	check(app.sim.built == "", "non-tap motion cannot build")
@@ -213,4 +214,4 @@ func _exercise():
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
 	print("INTERACTION | %d checks, %d failures" % [checks, failures])
-	quit(1 if failures or checks < 56 else 0)
+	quit(1 if failures or checks < 57 else 0)

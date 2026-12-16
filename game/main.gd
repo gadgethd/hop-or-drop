@@ -704,6 +704,9 @@ func _reset_touch() -> void:
 
 func _down(id: int, p: Vector2) -> void:
 	repaint = true
+	# A new gesture ends the previous tooltip. Otherwise a quick placement
+	# after a survey can still be labelled as an empty site.
+	notice_time = 0.0
 	fingers[id] = p
 	if fingers.size() >= 2:
 		gesture = true
