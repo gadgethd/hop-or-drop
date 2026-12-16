@@ -557,6 +557,12 @@ func _finish(success: bool, why: String, note: String) -> void:
 	cue("win" if won else "loss")
 
 
+func mean_label() -> String:
+	if not delivered: return "—"
+	# Round upwards to hundredths so a just-missed medal never reads as earned.
+	return "%.2fs" % (ceili(total_delay*10.0/delivered)*.01)
+
+
 func medals() -> int:
 	if not won:
 		return 0

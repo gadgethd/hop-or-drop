@@ -10,7 +10,7 @@
       "lesson":"A cross marks blocked ground. Peaks cost two but skip the winding pass.",
       "success":"Signal round the bend. Even the sheep are listening.",
       "budget":4,"par":3,"moves":2,"cells":2,"retries":2,"limit":4,
-      "sites":{"S":["Mill",210,812,"source"],"A":["Ford",178,571,"roof"],"B":["Stile",165,331,"safe"],"C":["High Tor",450,475,"peak"],"D":["Crag",389,675,"roof"],"E":["Bracken",576,260,"safe"],"T":["Fell Hut",349,127,"town"]},
+      "sites":{"S":["Mill",210,812,"source"],"A":["Ford",178,571,"roof"],"B":["Stile",165,331,"safe"],"C":["High Tor",345,437,"peak"],"D":["Crag",455,683,"roof"],"E":["Bracken",576,260,"safe"],"T":["Fell Hut",349,127,"town"]},
       "edges":["SA","AB!","BT","SD","DC","CT","AD","SC!","DE~","ET~","BE","AC","CB"],"packets":21,"gap":52,"need":17,"urgent":[3,6,9,12,15,18,21],"priority":5,"speed_par":47,
       "risk":8,"events":[[22,"fault","A|D",12,3],[49,"squall","C",17,4],[79,"cutter","C",13,3],[97,"fault","E|D",9,1]]
     },
@@ -20,8 +20,8 @@
       "lesson":"Serve both flags. A volunteer lights the middle crossing for free.",
       "success":"Both valleys checked in. Tell the walker we owe them one.",
       "budget":5,"par":4,"moves":3,"cells":2,"retries":3,"limit":4,
-      "sites":{"S":["Station",354,829,"source"],"A":["Clough",168,645,"roof"],"B":["Old Pit",520,622,"roof"],"C":["Top",351,380,"peak"],"D":["Loom",111,366,"safe"],"E":["Wood",603,372,"safe"],"F":["Walker",343,566,"guest"],"T":["School",176,132,"town"],"U":["Mill",537,141,"town"]},
-      "edges":["SA","SB","AC","BC","CT","CU","AD","DT~","BE","EU~","SF","FT","FU","DE!"],"packets":24,"gap":49,"need":19,"urgent":[4,8,11,15,20,23],"priority":4,"targets":"TTUTUU","speed_par":55,
+      "sites":{"S":["Station",354,829,"source"],"A":["Clough",168,645,"roof"],"B":["Old Pit",520,622,"roof"],"C":["Top",355,323,"peak"],"D":["Loom",111,366,"safe"],"E":["Wood",603,372,"safe"],"F":["Walker",345,607,"guest"],"T":["School",176,132,"town"],"U":["Mill",537,141,"town"]},
+      "edges":["SA","SB","AC","BC","CT","CU","AD","DT~","BE","EU~","SF","FT","FU"],"packets":24,"gap":49,"need":19,"urgent":[4,8,11,15,20,23],"priority":4,"targets":"TTUTUU","speed_par":55,
       "risk":10,"events":[[19,"squall","C",14,2],[36,"volunteer","F",28,1],[45,"fault","A|B",14,1],[70,"cutter","C",17,3],[94,"fault","D|E|A",13,4],[107,"volunteer","F",15,1]]
     },
     {

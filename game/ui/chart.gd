@@ -2,6 +2,7 @@ extends "res://ui/ink.gd"
 
 const Director = preload("res://core/director.gd")
 var sim
+var overlay := false
 var terrain: Texture2D
 var map_number := -1
 var zoom := 1.0
@@ -10,6 +11,7 @@ var centres := {}
 var scale_xy := Vector2.ONE
 var clock := 0.0
 var motion := true
+var reserved: Array[Rect2] = []
 
 
 func bind(run) -> void:
@@ -62,9 +64,26 @@ func locate(local: Vector2) -> String:
 
 
 func _draw() -> void:
-	if not sim or not terrain or not visible: return
+	if not visible: return
 	clock = host.world_time
 	motion = host.prefs.motion
+	if overlay:
+		sim=host.sim
+		if not sim: return
+		centres=host.chart.centres
+		zoom=host.chart.zoom
+		if not centres: return
+		reserved.clear()
+		_pulses()
+		_weather()
+		_packets()
+		_incidents()
+		_effects()
+		if host.preview and not host.dragged and host.hold_time<.345 and motion:
+			var around: Vector2=centres[host.preview]
+			ring(around,_radius()+6,HONEY,5,-PI*.5,TAU*(host.hold_time/.345)-PI*.5)
+		return
+	if not sim or not terrain: return
 	_update_coords()
 	draw_rect(Rect2(Vector2.ZERO,size),DEEP)
 	var ext := scale_xy*Vector2(900,1260)
@@ -78,7 +97,6 @@ func _draw() -> void:
 	for i in range(30,int(size.y),35):
 		for j in [0,1]:
 			draw_line(Vector2(size.x*j,i),Vector2(size.x*j+(14 if i%175==30 else 8)*(1-2*j),i),col(PAPER,.38),1.6)
-	_weather()
 	for lit in [false,true]:
 		for edge in sim.level.edges:
 			var a: String = edge[0]
@@ -88,9 +106,24 @@ func _draw() -> void:
 				_edge(a,b,edge.right(1),paired)
 	for k in centres:
 		_pad(k)
-	_packets()
-	_effects()
-	_incidents()
+
+
+func _pulses() -> void:
+	if not motion: return
+	var t:=fposmod(clock*.79,1.)
+	for k in centres:
+		var tutorial:bool=sim.level.number==0 and not sim.running and sim.built.is_empty() and k=="A"
+		if k=="S" or k in sim.destinations or tutorial or k==host.selected:
+			var c:=HONEY if k in sim.destinations else MINT
+			ring(centres[k],_radius()+6+t*23,col(c,(1-t)*.91),3,PI*.78,PI*2.22)
+	for e in sim.level.edges:
+		if e.length()>2 or not sim.active(e[0]) or not sim.active(e[1]): continue
+		var a:Vector2=centres[e[0]]
+		var b:Vector2=centres[e[1]]
+		var t0:=fposmod(clock*.33+.12*float(e[0].unicode_at(0)),1.)
+		var q:=a.lerp(b,t0)
+		if q.distance_to(a)>62 and q.distance_to(b)>62:
+			draw_circle(q,4.2,WHITE)
 
 
 func _edge(a: String, b: String, style: String, paired: bool) -> void:
@@ -133,9 +166,6 @@ func _edge(a: String, b: String, style: String, paired: bool) -> void:
 	else:
 		draw_line(f,g,colour,width,true)
 		draw_line(f,g,col(WHITE,.66),2,true)
-		if motion:
-			var frac:=fposmod(clock*.33+.12*float(a.unicode_at(0)),1)
-			draw_circle(f.lerp(g,frac),4.3,WHITE)
 	if blocked or weak:
 		var m := p.lerp(q,.5)
 		draw_circle(m,14.6,INK)
@@ -182,10 +212,12 @@ func _weather() -> void:
 					var point := p+Vector2(fposmod(i*117.0,210)-82-pos*53,-121+211*pos)
 					draw_line(point,point+Vector2(-5,13),col(c,.63),2.2,true)
 			if not strike:
-				ring(p,reach,col(DEEP,.75),7.0)
-				ring(p,reach,c,4.3,-PI/2,TAU*(1.0-progress)-PI/2)
+				# Leave the nameplate clear at the base of the warning arc.
+				ring(p,reach,col(DEEP,.75),7.0,PI*.8,PI*2.2)
+				ring(p,reach,c,4.3,PI*.8,PI*(.8+1.4*(1.-progress)))
 			else:
 				for i in 16:
+					if i in [2,3,4,5,6]: continue
 					ring(p,reach,c,3.7,i*PI/8,i*PI/8+.19)
 
 
@@ -205,11 +237,8 @@ func _pad(k: String) -> void:
 	if not live: c=RED if built else PAPER
 	var selected: bool=host.selected==k or host.preview==k
 	if selected: c=HONEY
-	var pulse := fposmod(clock*.83,1.) if motion else .25
 	var tutorial: bool = sim.level.number==0 and not sim.running and sim.built.is_empty() and k=="A"
 	if end or selected or tutorial:
-		if motion:
-			ring(p,r+6+pulse*23,col(c,(1.0-pulse)*.91),3)
 		if tutorial:
 			c=MINT
 			glow(p,r+44,MINT,.9)
@@ -292,6 +321,41 @@ func _packets() -> void:
 			glyph("mail",p,26,INK)
 
 
+func _space(p: Vector2, dim: Vector2, directions: Array) -> Vector2:
+	# Find room above or beside the pad at the current zoom and aspect.
+	# This runs only for transient text and incident sprites, never for links.
+	if reserved.is_empty():
+		var r := _radius()
+		for key in centres:
+			var pos: Vector2 = centres[key]
+			reserved.append(Rect2(pos-Vector2(r+4,r+7),Vector2(2*r+8,2*r+11)))
+			var w := text_width(sim.label(key),BOLD,23)+25
+			reserved.append(Rect2(pos.x-w*.5,pos.y+r+6,w,36))
+		if zoom>1.03: reserved.append(Rect2(607,5,104,96))
+	var best := p
+	var penalty := INF
+	for offset in directions:
+		var loc: Vector2=(p+offset).clamp(dim*.5+Vector2(4,4),size-dim*.5-Vector2(4,4))
+		var box:=Rect2(loc-dim*.5,dim)
+		var overlaps := 0.0
+		for r in reserved:
+			if box.intersects(r): overlaps+=box.intersection(r).get_area()
+		if overlaps<penalty:
+			penalty=overlaps
+			best=loc
+			if overlaps<=0: break
+	reserved.append(Rect2(best-dim*.5,dim))
+	return best
+
+
+func _badge(p: Vector2, w: float) -> Vector2:
+	var side := _radius()+w*.5+9
+	var above := _radius()+41
+	return _space(p,Vector2(w,48),[Vector2(0,-above),Vector2(0,above+36),
+		Vector2(side,-26),Vector2(-side,-26),Vector2(66,-above),Vector2(-66,-above),
+		Vector2(side,12),Vector2(-side,12)])
+
+
 func _effects() -> void:
 	for fx in host.effects:
 		if not centres.has(fx.key): continue
@@ -305,10 +369,11 @@ func _effects() -> void:
 				for i in 10:
 					var dir := Vector2.from_angle(i*TAU/10)
 					draw_line(p+dir*(r+10+66*t),p+dir*(r+18+78*t),col(c,1-t),4,true)
-		if fx.words:
-			var y := (p.y-r-32-(24*t if motion else 0.0)) if p.y>160 else (p.y+r+76)
+		if fx.words and sim.hazard(fx.key,true).is_empty() and Rect2(Vector2.ZERO,size).has_point(p):
 			var w := text_width(fx.words,BOLD,22)+32
-			var x := clampf(p.x,w*.5+6,size.x-w*.5-6)
+			var loc:=_badge(p,w+4)
+			var x := loc.x
+			var y := loc.y+(4.0-8.0*t if motion else 0.0)
 			panel(Rect2(x-w*.5,y-19,w,38),c,12)
 			txt(fx.words,x,y,22,INK,BOLD,1)
 
@@ -319,10 +384,14 @@ func _incidents() -> void:
 		if not e.locked or sim.tick>=e.end: continue
 		var active: bool=sim.tick>=e.hit
 		for k in e.at:
-			if visible_nodes.has(k) and e.kind!="cutter": continue
+			if visible_nodes.has(k): continue
 			if not sim.has_node(k) and e.kind=="cutter": continue
 			var p: Vector2 = centres[k]
+			if not Rect2(Vector2(-12,-12),size+Vector2(24,24)).has_point(p): continue
 			var guard: bool = sim.guarded(k)
+			if (guard and e.kind!="tide") or (e.kind=="volunteer" and active): continue
+			if e.kind=="squall" and sim.events.any(func(other): return other.kind=="cutter" and other.locked and k in other.at and sim.tick<other.end):
+				continue
 			var seconds := maxi(1,ceili(float((e.end if active else e.hit)-sim.tick)/10))
 			var c := HONEY
 			match e.kind:
@@ -330,18 +399,20 @@ func _incidents() -> void:
 				"ghost": c=VIOLET
 				"tide","squall": c=Color("9adfff")
 				"volunteer": c=MINT
-			if guard: c=MINT
-			var loc := p-Vector2(0,_radius()+38)
-			if loc.y<25: loc.y=p.y+_radius()+70
-			var dx := 72.0 if p.x<size.x-126 else -72.0
+			var loc := _badge(p,68)
+			var dx := 97.0 if p.x<size.x-163 else -97.0
+			if loc.x>p.x+35: dx=-97
+			if loc.x<p.x-35: dx=97
+			var seats := [Vector2(dx,-100),Vector2(-dx,-100),Vector2(dx,-50),
+				Vector2(-dx,-50),Vector2(0,-155),Vector2(dx,56),Vector2(-dx,56)]
 			if e.kind=="cutter" and not active:
 				var frame := 1+int(clock*24)%6 if motion else 1
-				var pos:=loc + Vector2(dx,(-14+sin(clock*4.5)*5) if motion else -12.0)
+				var pos:=_space(p,Vector2(128,86),seats)
+				if motion: pos.y+=sin(clock*4.5)*5
 				draw_dashed_line(pos,p,col(RED,.90),3,7)
-				sprite("cutter"+str(frame),pos,119)
+				sprite("cutter"+str(frame),pos,140)
 			elif e.kind=="squall" and not guard:
-				sprite("storm",loc+Vector2(-dx,-10),102)
-			if guard or e.kind=="volunteer" and active: continue
+				sprite("storm",_space(p,Vector2(97,68),seats),102)
 			var caption := "%ds"%seconds
 			panel(Rect2(loc.x-32,loc.y-18,64,36),INK,13,c,2)
 			txt(caption,loc.x,loc.y,23,c,MONO,1)

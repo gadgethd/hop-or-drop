@@ -2,6 +2,7 @@ extends "res://ui/ink.gd"
 
 const Director = preload("res://core/director.gd")
 var sim
+var overlay := false
 var top := 0.0
 var bottom := 1280.0
 var art: Texture2D
@@ -12,6 +13,9 @@ var _region_texture: Texture2D
 
 func _draw() -> void:
 	if not host: return
+	if overlay:
+		if host.page=="title": _sky()
+		return
 	top = host.safe_top
 	bottom = size.y-host.safe_bottom
 	sim = host.sim
@@ -87,6 +91,14 @@ func _backdrop() -> void:
 	var scale_factor:=maxf(1.0,size.y/1620.0)
 	var rect:=Rect2((720-720*scale_factor)*.5,(size.y-1620*scale_factor)*.42,720*scale_factor,1620*scale_factor)
 	draw_texture_rect(art,rect,false)
+	band(Rect2(0,size.y*.602,size.x,size.y*.34),CLEAR,col(DEEP,.98))
+	band(Rect2(0,size.y*.942,size.x,size.y*.058),col(DEEP,.98),DEEP)
+
+
+func _sky() -> void:
+	var factor:=maxf(1.0,size.y/1620.0)
+	var rect:=Rect2((720-720*factor)*.5,(size.y-1620*factor)*.42,720*factor,1620*factor)
+	var scale_factor:=factor
 	var tm: float = host.world_time if host.prefs.motion else .13
 	var mast := rect.position + Vector2(200,526)*scale_factor
 	for i in 2:
@@ -102,15 +114,15 @@ func _backdrop() -> void:
 		var pos:=rect.position+Vector2(337.0+i*37+23*sin(tm*.22),534-i*14+4*sin(tm*.58+i))*scale_factor
 		var h: float=6+2*sin(tm*2.87+i)
 		stroke([pos+Vector2(-12,-h),pos+Vector2(-4,-h*.66),pos,pos+Vector2(4,-h*.8),pos+Vector2(12,-h*1.3)],col(INK,.84),2.8)
-	band(Rect2(0,size.y*.602,size.x,size.y*.34),CLEAR,col(DEEP,.98))
-	band(Rect2(0,size.y*.942,size.x,size.y*.058),col(DEEP,.98),DEEP)
 
 
 func _title() -> void:
 	_backdrop()
 	var span:=bottom-top
-	var y:=top+clampf(span*.178,190,320)
-	_logo(y,clampf(span*.00081,.88,1.075))
+	var signal_y:=526.0*maxf(1,size.y/1620.0)+minf(0,size.y-1620)*.42
+	var mark_scale:=clampf((signal_y-top-48.0)/365.,.76,1.065)
+	var y:float=top+(signal_y-top)*.477
+	_logo(y,mark_scale)
 	var control_y:=bottom-311
 	var has_session: bool=not host.profile.session.is_empty()
 	var index: int=host.profile.open
@@ -217,6 +229,9 @@ func _status() -> void:
 		var x:=float([50,259,511][i])
 		glyph(item[0],Vector2(x,y),32,item[1])
 		var fraction: String="%d/%d"%[item[2],item[3]]
+		if item[2]>=item[3] and i<2:
+			fraction=str(item[2])
+			glyph("check",Vector2(x+text_width(fraction,BOLD,28)+58+20*item[4].length()*.6,y),23,MINT)
 		var w:=text_width(fraction,BOLD,28)
 		txt(fraction,x+24,y,28,item[1] if item[2]>=item[3] else WHITE,BOLD)
 		txt(item[4],x+32+w,y+1,18,item[1],MONO)
@@ -237,20 +252,23 @@ func _event_panel(incident: Dictionary, y: float) -> void:
 	var targets:=PackedStringArray()
 	for k in incident.at:
 		targets.append(sim.label(k))
-	var label: String=Director.NAMES[kind]+"  /  "+" + ".join(targets)
+	var name: String=Director.NAMES[kind]
+	if kind=="cutter": name="Blackout Cutter"
+	var label: String=name+"  /  "+" + ".join(targets)
 	var line := ""
 	if kind in Director.ENEMY:
 		sprite("blackout",Vector2(71,y+61),115)
 		if before:
 			line="“"+incident.line+"”"
-			if kind=="ghost": line="Filter the ghost queue or take another route."
-			elif kind=="push": line="Guard one relay or route outside the ring."
+			if kind=="ghost": line+=" Filter or take a second route."
+			elif kind=="push": line+=" Guard a relay inside the ring."
+			else: line+=" Guard or bypass."
 		else:
 			line="Guard to restore a relay. Or use your backup."
 			if kind=="ghost": line="Filter the noise. Urgent packets go first."
 	elif kind=="volunteer":
 		sprite("guest",Vector2(73,y+65),117)
-		line="A free relay "+("is about to open." if before else "is online. Resend to try the shortcut.")
+		line="A free relay opens soon." if before else "A free shortcut is open for the next flood."
 	elif kind=="tide":
 		glyph("wave",Vector2(70,y+60),65,c)
 		line="Cells can’t stop the tide. Use the inland line."
@@ -259,6 +277,16 @@ func _event_panel(incident: Dictionary, y: float) -> void:
 		else: glyph("bolt" if kind=="fault" else "wave",Vector2(73,y+60),63,c)
 		if kind=="festival": line="Filter the queue. Urgent calls go first."
 		else: line="Guard the site or use a second route."
+	if sim.level.id=="01":
+		line = "Tap Guard to keep %s online. Or add a second relay."%targets[0]
+	elif sim.level.id=="02" and incident.at=="C":
+		line = "Guard Terrace. Every route to Shelter uses it." if sim.cells else "Terrace is the only crossing. Resend when it returns."
+	elif sim.cells<=0 and kind not in ["tide","volunteer"]:
+		if sim.moves>0: line = "No cells left. Move a relay or build a backup."
+		elif sim.retries>0: line = "No cells left. Resend when the line comes back."
+		else: line="No cells or moves left. Waiting for the backup line."
+	if sim.level.id=="03" and sim.sent==sim.level.packets and incident.at=="B":
+		line = "Final call! Guard Ridge or resend by the cottages." if sim.cells else "Final call! Watch the ridge. A resend can take the sheltered line."
 	txt(label,137,y+35,28,c,BOLD,0,435)
 	paragraph(line,138,y+77,447,21,WHITE,TEXT,false,2)
 	panel(Rect2(590,y+18,100,87),Color("0b1d2a"),17,c,2)
@@ -277,7 +305,11 @@ func _radio_note(y: float) -> void:
 	var body: String=m.lesson
 	var colour:=HONEY
 	var icon:="wave"
-	if selected:
+	if sim.over:
+		lead="SHIFT COMPLETE" if sim.won else "SIGNAL LOST"
+		body=sim.advice
+		colour=MINT if sim.won else RED
+	elif selected:
 		lead = "MOVE  /  "+sim.label(selected).to_upper()
 		body="Tap an empty pad to move here. Tap the same mast to cancel." if sim.running else "Tap an empty pad to move. Tap this one again to pick up."
 		colour=MINT
@@ -287,7 +319,7 @@ func _radio_note(y: float) -> void:
 			lead = "JUDE   /   FIRST CONTACT"
 			body="Tap the + at Mill Bank to link Works to Headland."
 			if sim.built:
-				lead = "ROUTE READY"
+				lead = "WEAK LINK   /   LONGER HOPS" if sim.built=="B" else "ROUTE READY"
 				body="Launch your first wave. Deliver 5 letters, including 1 urgent diamond."
 				colour=MINT
 		elif not sim.built:
@@ -306,6 +338,7 @@ func _radio_note(y: float) -> void:
 		if not p.is_empty() and p.held:
 			lead = "HELD   /   "+sim.label(p.to).to_upper()+"   /   %ds"%ceili(float(p.expires-sim.tick)/10)
 			body=p.cause+". "+("Resend to find another way." if sim.connected(p.to) else "Join the gap before resending.")
+			if sim.retries<=0: body=p.cause+". No resends left. Protect the next call."
 			icon="resend"
 			colour=RED
 		elif host.ticker_time>0:
@@ -325,10 +358,10 @@ func _radio_note(y: float) -> void:
 			lead="ON AIR   /   NEXT CALL"
 			var n: int=mini(sim.sent+1,m.packets)
 			var delay: float=maxf(0.,(sim.sent*m.gap-sim.tick)*.1)
-			body=("%s to %s in %.1fs"%["Urgent" if n in m.urgent else "Mail",sim.label(sim.target_of(n)),delay])
+			body=("%s to %s in %ds"%["Urgent" if n in m.urgent else "Mail",sim.label(sim.target_of(n)),ceili(delay)])
 			if sim.missed: body+="   •   %d dropped"%sim.missed
 			colour=MINT
-	if host.preview and not sim.running and host.hold_time>.29:
+	if host.preview and host.hold_time>.24:
 		var k:String=host.preview
 		lead=sim.label(k).to_upper()+"   /   SURVEY"
 		body=host.description(k)
@@ -356,17 +389,19 @@ func _console() -> void:
 		button("brief",Rect2(218,y,145,93),"Brief","","dark",true,26)
 		button("start",Rect2(377,y,313,93),"Launch","play","primary",count>0,34)
 	else:
-		txt("%d kit   •   %d moves"%[sim.available(),sim.moves],32,y,22,MIST,BOLD)
-		txt("PLAN MODE" if host.page=="plan" else "%02d:%02d   /   %d drops"%[sim.tick/600,sim.tick/10%60,sim.missed],689,y,21,MINT if host.page=="plan" else MIST,MONO,2)
+		var moves := "move" if sim.moves==1 else "moves"
+		var drops := "drop" if sim.missed==1 else "drops"
+		txt("%d kit   •   %d %s"%[sim.available(),sim.moves,moves],32,y,22,MIST,BOLD)
+		txt("PLAN MODE" if host.page=="plan" else "%02d:%02d   /   %d %s"%[sim.tick/600,sim.tick/10%60,sim.missed,drops],689,y,21,MINT if host.page=="plan" else MIST,MONO,2)
 		y+=34
 		var chosen: String=host.action_target()
 		var can: bool=not chosen.is_empty() and sim.cells>0
 		var jam: bool=can and sim.hazard(chosen,true).kind in Director.NOISE
 		var resend: Dictionary=sim.rescue_choice()
 		var save: bool=not resend.is_empty() and sim.retries>0
-		var title := ("Filter " if jam else "Guard ")+str(sim.cells)
+		var title := ("Filter ×" if jam else "Guard ×")+str(sim.cells)
 		button("guard",Rect2(28,y,239,93),title,"filter" if jam else "guard","amber" if can else "dark",can,27)
-		button("resend",Rect2(279,y,235,93),"Resend %d"%sim.retries,"resend","primary" if save and resend.held else "dark",save,26)
+		button("resend",Rect2(279,y,235,93),"Resend ×%d"%sim.retries,"resend","primary" if save and resend.held else "dark",save,26)
 		if host.page=="plan":
 			button("resume",Rect2(526,y,166,93),"Live","play","primary",true,25)
 		else:
@@ -403,10 +438,17 @@ func _results() -> void:
 	if won and m.number==11 and not endless: title="Britain online!"
 	txt(title,360,y+213,55,WHITE,HEAVY,1,532)
 	paragraph(sim.advice,360,y+270,539,23,PAPER,TEXT,true,3)
-	var stats=[[str(sim.delivered)+"/"+str(m.packets),"DELIVERED"],[str(sim.urgent_done)+"/"+str(m.urgent.size()),"URGENT"],["%.1fs"%(sim.total_delay*.1/maxi(1,sim.delivered)),"MEAN TIME"]]
+	var stats=[[str(sim.delivered)+"/"+str(m.packets),"DELIVERED"],[str(sim.urgent_done)+"/"+str(m.urgent.size()),"URGENT"],[sim.mean_label(),"MEAN TIME"]]
+	if not won:
+		stats[0]=["%d/%d"%[sim.delivered,m.need],"MAIL GOAL"]
+		stats[1]=["%d/%d"%[sim.urgent_done,m.priority],"URGENT GOAL"]
 	for i in 3:
 		var x:=165+i*195
-		txt(stats[i][0],x,y+401,44,WHITE,HEAVY,1)
+		var num_colour:=WHITE
+		if not won and i<2:
+			var enough:bool=sim.delivered>=m.need if i==0 else sim.urgent_done>=m.priority
+			num_colour=MINT if enough else RED
+		txt(stats[i][0],x,y+401,44,num_colour,HEAVY,1,177)
 		txt(stats[i][1],x,y+450,19,MIST,MONO,1)
 		if i: draw_line(Vector2(x-99,y+376),Vector2(x-99,y+459),LINE,2)
 	draw_line(Vector2(78,y+486),Vector2(642,y+486),LINE,1.5)
@@ -496,7 +538,7 @@ func _credits() -> void:
 
 func _help() -> void:
 	var m: Dictionary=sim.level
-	var y:=_base("Field guide",m.title+"    /    "+str(sim.seed_code))
+	var y:=_base("Field guide",m.title+"    /    SEED "+str(sim.seed_code))
 	var objective: String="Deliver %d of %d letters, including %d urgent."%[m.need,m.packets,m.priority]
 	if sim.destinations.length()>1: objective+=" Reach every flag at least once."
 	if m.must: objective+=" The final Coastwatch call must arrive."

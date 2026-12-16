@@ -17,6 +17,12 @@ var radio = Radio.new()
 var chart = Chart.new()
 var front = Front.new()
 var surface := Control.new()
+var backing := SubViewport.new()
+var image_plane := TextureRect.new()
+var movement = Chart.new()
+var sky = Front.new()
+var repaint := true
+var last_stamp := ""
 var page := "title"
 var stack := []
 var region_index := 0
@@ -31,7 +37,6 @@ var accumulator := 0.0
 var interpolation := 0.0
 var finish_wait := 0.0
 var suspended := false
-var focused := true
 var flash := 0.0
 var effects := []
 var notice := ""
@@ -47,6 +52,8 @@ var selected := ""
 var down := Vector2.ZERO
 var dragged := false
 var hold_time := 0.0
+var press_started := 0
+const SURVEY_MS = 345
 var gesture := false
 var source_finger := -1
 
@@ -63,11 +70,28 @@ func _ready() -> void:
 	radio.region(db.regions[0])
 	add_child(surface)
 	surface.clip_contents=true
-	surface.add_child(chart)
+	# Retain the expensive chart and lettering between game state changes.
+	# Only packets, the incident graphics and pulses are composited each frame.
+	backing.disable_3d=true
+	backing.gui_disable_input=true
+	backing.render_target_update_mode=SubViewport.UPDATE_ONCE
+	backing.size_2d_override_stretch=true
+	add_child(backing)
+	backing.add_child(chart)
 	chart.clip_contents=true
 	chart.host=self
-	surface.add_child(front)
+	backing.add_child(front)
 	front.host=self
+	image_plane.texture=backing.get_texture()
+	image_plane.expand_mode=TextureRect.EXPAND_IGNORE_SIZE
+	surface.add_child(image_plane)
+	surface.add_child(movement)
+	movement.clip_contents=true
+	movement.host=self
+	movement.overlay=true
+	surface.add_child(sky)
+	sky.host=self
+	sky.overlay=true
 	resized.connect(_layout)
 	_layout()
 	_page("title")
@@ -94,12 +118,21 @@ func _layout() -> void:
 	chart.position=Vector2(0,safe_top+193)
 	chart.size=Vector2(720,surface.size.y-safe_bottom-301-chart.position.y)
 	chart.constrain()
+	movement.position=chart.position
+	movement.size=chart.size
+	sky.size=surface.size
+	image_plane.size=surface.size
+	backing.size_2d_override=Vector2i(surface.size.round())
+	var sample_scale:float=clampf(float(DisplayServer.window_get_size().x)/720.0,1.0,1.5)
+	backing.size=Vector2i((surface.size*sample_scale).round())
+	repaint=true
 
 
 func _page(to: String, push := false) -> void:
 	if push:
 		stack.append(page)
 	page=to
+	repaint=true
 	age=0
 	chart.visible=page in ["game","plan","pause","results"]
 	if page=="plan" or page=="game":
@@ -220,8 +253,10 @@ func _process(delta: float) -> void:
 	var dt:=minf(delta,.25)
 	age+=dt
 	notice_time=maxf(0,notice_time-dt)
+	if flash>0: repaint=true
 	flash=maxf(0,flash-dt*2.7)
-	if not fingers.is_empty(): hold_time+=dt
+	if not fingers.is_empty():
+		hold_time=(Time.get_ticks_msec()-press_started)*.001
 	if page in ["game","title","missions"]:
 		world_time+=dt
 	if page=="game":
@@ -243,11 +278,32 @@ func _process(delta: float) -> void:
 		for i in range(effects.size()-1,-1,-1):
 			effects[i].age+=dt
 			if effects[i].age>=effects[i].life: effects.remove_at(i)
-	if chart.visible: chart.queue_redraw()
-	front.queue_redraw()
+	_refresh()
+
+
+func _refresh() -> void:
+	movement.visible=page in ["game","plan"]
+	sky.visible=page=="title"
+	if movement.visible: movement.queue_redraw()
+	if sky.visible and prefs.motion: sky.queue_redraw()
+	var stamp := page+press+selected+preview+str(hold_time>.24)+str(notice_time>0)+str(ticker_time>0)
+	if sim!=null and page=="game" and sim.running:
+		# Clock, warning and queue status need at most two redraws a second.
+		stamp+=str(sim.tick/5)+str(sim.messages.size())+str(sim.learned.size())
+		var e := incident()
+		if e: stamp+=str(ceili(float((e.hit if sim.tick<e.hit else e.end)-sim.tick)/10))
+	if page=="results" and prefs.motion and age<1.12:
+		stamp+=str(int(age*12))
+	if stamp!=last_stamp or repaint:
+		last_stamp=stamp
+		repaint=false
+		front.queue_redraw()
+		if chart.visible: chart.queue_redraw()
+		backing.render_target_update_mode=SubViewport.UPDATE_ONCE
 
 
 func tell(words: String, seconds := 2.0) -> void:
+	repaint=true
 	notice=words
 	notice_time=seconds
 
@@ -260,12 +316,17 @@ func _ticker(lead: String, info: String, c:=Front.MINT, span:=2.) -> void:
 
 
 func _effect(key: String, tint: Color, words := "", duration := .67) -> void:
+	if words:
+		# A burst can land and expire two different letters at one flag.
+		for previous in effects:
+			if previous.key==key: previous.words=""
 	if effects.size()>=22: effects.pop_front()
 	effects.append({"key":key,"tint":tint,"words":words,"age":0.0,"life":duration})
 
 
 func _cues() -> void:
 	for e in sim.cues:
+		if e[0] not in ["hop","weak"]: repaint=true
 		var key:String=e[1]
 		if e[0] not in ["win","loss"]:
 			radio.react(e)
@@ -305,6 +366,10 @@ func _cues() -> void:
 
 
 func action_target() -> String:
+	var primary := incident()
+	if primary and primary.kind not in ["tide","volunteer"]:
+		for k in primary.at:
+			if k in sim.built and not sim.guarded(k): return k
 	for e in sim.events:
 		if not e.locked or sim.tick>=e.end or e.kind in ["tide","volunteer"]: continue
 		for k in e.at:
@@ -335,6 +400,7 @@ func _command(what: String, key := "", dest := "") -> bool:
 
 
 func _do(id: String) -> void:
+	repaint=true
 	if id=="" or (page=="game" and sim.over): return
 	if id not in ["guard","resend","start","undo","test_audio"] and not id.begins_with("flip_"):
 		radio.play("tap")
@@ -459,6 +525,11 @@ func _input(ev: InputEvent) -> void:
 	if ev is InputEventScreenTouch:
 		var p:=_local(ev.position)
 		if ev.canceled: _reset_touch()
+		elif ev.pressed and ev.long_press:
+			# Godot Android forwards the system's long-press recognition as
+			# another DOWN. Never turn this into a fresh placement gesture.
+			if ev.index==source_finger and fingers.has(ev.index):
+				press_started=mini(press_started,Time.get_ticks_msec()-SURVEY_MS)
 		elif ev.pressed: _down(ev.index,p)
 		else: _up(ev.index,p)
 	elif ev is InputEventScreenDrag: _drag(ev.index,_local(ev.position))
@@ -489,6 +560,7 @@ func _reset_touch() -> void:
 
 
 func _down(id: int, p: Vector2) -> void:
+	repaint=true
 	fingers[id]=p
 	if fingers.size()>=2:
 		gesture=true
@@ -499,6 +571,7 @@ func _down(id: int, p: Vector2) -> void:
 	source_finger=id
 	down=p
 	hold_time=0
+	press_started=Time.get_ticks_msec()
 	press=front.hit(p)
 	if press.begins_with("slider_"): _adjust(press,p)
 	if page in ["game","plan"] and press=="":
@@ -506,6 +579,7 @@ func _down(id: int, p: Vector2) -> void:
 
 
 func _drag(id: int, p: Vector2) -> void:
+	repaint=true
 	if not fingers.has(id): return
 	var prev: Vector2=fingers[id]
 	fingers[id]=p
@@ -528,6 +602,7 @@ func _drag(id: int, p: Vector2) -> void:
 
 
 func _up(id: int, p: Vector2) -> void:
+	repaint=true
 	if not fingers.has(id): return
 	fingers.erase(id)
 	if not fingers.is_empty(): return
@@ -535,7 +610,7 @@ func _up(id: int, p: Vector2) -> void:
 	var key:=preview
 	var tap:=not gesture and not dragged and source_finger==id and p.distance_to(down)<28
 	var swiped:=dragged and not gesture
-	var long_press:=hold_time>.43
+	var long_press:=Time.get_ticks_msec()-press_started >= SURVEY_MS
 	var start:=down
 	_reset_touch()
 	if button.begins_with("slider_"):

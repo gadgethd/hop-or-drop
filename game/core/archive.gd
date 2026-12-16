@@ -48,6 +48,10 @@ func endless(index: int, shift_seed: int) -> Dictionary:
 	# a tested plan. Carry points forward, never carry damage forward.
 	var pool := range(5, missions.size())
 	var pick: int = pool[(shift_seed + index * 3) % pool.size()]
+	return shift_board(pick,index,shift_seed)
+
+
+func shift_board(pick: int, index: int, shift_seed: int) -> Dictionary:
 	var level: Dictionary = missions[pick].duplicate(true)
 	level.id = "E" + str(index + 1)
 	level.endless = index + 1

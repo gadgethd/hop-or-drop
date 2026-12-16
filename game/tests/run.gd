@@ -34,7 +34,7 @@ func fixture(edges: Array, extras := {}) -> Dictionary:
 	m.sites["C"] = ["Cottage",440,210,"roof"]
 	m.sites["D"] = ["Bank",335,170,"roof"]
 	m.merge({"budget":4,"packets":2,"gap":60,"need":2,"priority":0,"urgent":[],
-		"limit":4,"risk":20,"edges":edges,"par":4},true)
+		"limit":4,"risk":20,"edges":edges,"events":[],"par":4},true)
 	m.merge(extras,true)
 	return m
 
@@ -246,6 +246,9 @@ func _test_storage():
 
 
 func _test_campaign():
+	var training = Plans.play(db.missions[0],1481,"A",0)
+	check(training.won and training.delivered==6 and training.medals()==5,"missed guard teaches a replay, never blocks the tutorial")
+	check(Plans.play(db.missions[0],1481,"A").medals()==7,"a timely cell perfects the first shift")
 	var ridge = Plans.play(db.missions[2],8515,"AB")
 	check(ridge.won and ridge.last_delivery.id==23 and not ridge.active("B"),"Coastwatch last leg past dark ridge")
 	var ghosts = Plans.play(db.missions[7],212922,"ABCDE")

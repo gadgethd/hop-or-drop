@@ -12,12 +12,12 @@
       "budget":2,"par":1,"moves":2,"cells":1,"retries":2,"limit":3,
       "sites":{"S":["Works",302,817,"source"],"A":["Mill Bank",214,464,"roof"],"B":["Jetty",536,520,"roof"],"T":["Headland",409,136,"town"]},
       "edges":["SA","AT","SB","BT~"],"packets":7,"gap":46,"need":5,"urgent":[4,7],"priority":1,"speed_par":30,
-      "risk":0,"events":[]
+      "risk":1,"events":[[17,"fault","A|B",6,0]]
     },
     {
       "id":"02","title":"Steel & Spray","location":"Riverside terraces","layout":"quays",
       "brief":"A squall is racing up the river. Keep the shelter on the air.",
-      "lesson":"Shield the red ring or build the sheltered branch through Yards.",
+      "lesson":"When Stacks is marked, guard it or use Yards. Save a cell for Terrace.",
       "success":"We’ve got every street on the roll. Kettle’s still hot, too.",
       "budget":4,"par":3,"moves":2,"cells":2,"retries":2,"limit":4,
       "sites":{"S":["Dock",161,806,"source"],"A":["Stacks",182,542,"exposed"],"B":["Yards",456,676,"safe"],"C":["Terrace",404,356,"roof"],"D":["Slipway",598,465,"safe"],"T":["Shelter",300,114,"town"]},

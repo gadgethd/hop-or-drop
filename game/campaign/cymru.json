@@ -20,18 +20,18 @@
       "lesson":"Ghost rings clog a relay. Filter the noise or flood through a second branch.",
       "success":"One set of lights in the fog. We’ve found her.",
       "budget":5,"par":4,"moves":3,"cells":2,"retries":3,"limit":4,
-      "sites":{"S":["Pier",339,828,"source"],"A":["Crane",161,632,"roof"],"B":["Lifeboat",501,648,"safe"],"C":["Inn",235,425,"roof"],"D":["Church",550,409,"roof"],"E":["Hafod",408,251,"safe"],"F":["Beacon",103,235,"exposed"],"T":["Lookout",264,93,"town"]},
+      "sites":{"S":["Pier",339,828,"source"],"A":["Crane",161,632,"roof"],"B":["Lifeboat",501,648,"safe"],"C":["Inn",235,425,"roof"],"D":["Church",550,409,"roof"],"E":["Hafod",330,297,"safe"],"F":["Beacon",103,235,"exposed"],"T":["Lookout",264,93,"town"]},
       "edges":["SA","AC","CF","FT","SB","BD","DE","ET","BC~","CE","DT~","AF!"],"packets":28,"gap":46,"need":23,"urgent":[3,6,10,13,17,21,25,28],"priority":6,"speed_par":62,
       "risk":12,"events":[[16,"ghost","A|B",20,0],[43,"ghost","C|D",16,2],[67,"cutter","F|D",13,3],[88,"ghost","C|B",19,3],[113,"squall|fault","F|A|B",13,3]]
     },
     {
       "id":"09","title":"Twin Lights","location":"The outer roads","layout":"twins",
-      "brief":"Both lights must stay in touch. The sea is already over the road.",
-      "lesson":"A shared hub saves kit but puts both lights at risk. Watch the next flag.",
+      "brief":"Two lights guide the ferry in. The fast bar will flood twice.",
+      "lesson":"Bar links both lights via Beacon. Or split the load via Cove and Quay.",
       "success":"Two beams sweep the bay. They can bring the ferry in.",
       "budget":6,"par":5,"moves":4,"cells":2,"retries":3,"limit":5,
-      "sites":{"S":["Harbour",390,830,"source"],"A":["Bar",305,587,"tide"],"B":["Quay",575,640,"safe"],"C":["Beacon",363,366,"peak"],"D":["Vane",145,412,"exposed"],"E":["Abbey",565,330,"roof"],"F":["Ferry",105,715,"guest"],"G":["Cove",118,574,"safe"],"T":["West",175,132,"town"],"U":["East",510,125,"town"]},
-      "edges":["SA","AC","CT","CU","SB","BE~","EU","BC","AD","DT","CE","DG","SG~","SF","FD","FU~","DE!"],"targets":"TUUTTUTU","packets":28,"gap":48,"need":23,"urgent":[2,7,9,13,16,21,24,27],"priority":6,"speed_par":60,
+      "sites":{"S":["Harbour",374,830,"source"],"A":["Bar",308,604,"tide"],"B":["Quay",589,659,"safe"],"C":["Beacon",341,325,"peak"],"D":["Vane",116,366,"exposed"],"E":["Abbey",609,284,"roof"],"F":["Ferry",472,466,"guest"],"G":["Cove",105,623,"safe"],"T":["West",169,124,"town"],"U":["East",524,103,"town"]},
+      "edges":["SA","AC","CT","CU","SB","BE~","EU","AD","DT","DG","SG~","BF","FC","FE","AF"],"targets":"TUUTTUTU","packets":28,"gap":48,"need":25,"urgent":[2,7,9,13,16,21,24,27],"priority":7,"speed_par":60,
       "risk":13,"events":[[16,"tide","A",15,1],[32,"volunteer","F",24,2],[43,"ghost","B|D|C",16,3],[65,"squall|cutter","C|D",17,2],[89,"tide","A",16,2],[105,"ghost","B|C",17,2],[124,"cutter","D|C",10,1]]
     }
   ]

@@ -11,7 +11,7 @@
       "success":"First words in three days. We thought we were alone.",
       "budget":6,"par":4,"moves":4,"cells":2,"retries":3,"limit":5,
       "sites":{"S":["Croft",162,807,"source"],"A":["Copse",223,582,"roof"],"B":["Pass",191,347,"peak"],"C":["Scree",459,430,"exposed"],"D":["Pier",551,727,"safe"],"E":["Birch",597,273,"safe"],"F":["Saddle",367,215,"roof"],"T":["Station",168,111,"town"]},
-      "edges":["SA","AB","BT","BF","FT","AC","CF~","SD~","DC","CE","EF","DE~","AT!"],"packets":25,"gap":53,"need":20,"urgent":[3,5,8,13,16,18,21,24],"priority":6,"speed_par":61,
+      "edges":["SA","AB","BT","BF","FT","AC","CF~","SD~","DC","CE","EF","DE~"],"packets":25,"gap":53,"need":20,"urgent":[3,5,8,13,16,18,21,24],"priority":6,"speed_par":61,
       "risk":13,"events":[[22,"push","BC",17,0,12],[49,"fault","A|D",12,2],[72,"cutter|squall","B|C",15,3],[99,"push","AC",18,3,12],[122,"ghost","B|F",13,1]]
     },
     {
@@ -20,8 +20,8 @@
       "lesson":"Three flags need mail. A volunteer fills the gap between the western hills.",
       "success":"Guards have a head count. The hostel has beds. Everyone’s warm.",
       "budget":6,"par":5,"moves":4,"cells":3,"retries":4,"limit":5,
-      "sites":{"S":["Train",368,826,"source"],"A":["Cut",223,628,"safe"],"B":["Rise",527,660,"exposed"],"C":["Cairn",355,413,"peak"],"D":["Pines",143,323,"roof"],"E":["Ruin",578,363,"safe"],"F":["Ranger",340,236,"guest"],"T":["Station",134,113,"town"],"U":["Hostel",545,139,"town"],"V":["Glen",93,504,"town"]},
-      "edges":["SA","SB","AV~","BC","AC","CD","CE","DT","EU","DV","AD~","BE","CU~","CT~","CF","FT","FV","AE!"],"targets":"TUVUTV","packets":30,"gap":46,"need":24,"urgent":[3,6,9,13,17,20,22,26,29],"priority":7,"speed_par":69,
+      "sites":{"S":["Train",368,826,"source"],"A":["Cut",223,628,"safe"],"B":["Rise",527,660,"exposed"],"C":["Cairn",355,413,"peak"],"D":["Pines",109,267,"roof"],"E":["Ruin",578,363,"safe"],"F":["Ranger",364,157,"guest"],"T":["Station",134,113,"town"],"U":["Hostel",545,139,"town"],"V":["Glen",93,504,"town"]},
+      "edges":["SA","SB","AV~","BC","AC","CD","CE","DT","EU","DV","AD~","BE","CU~","CT~","CF","FT","FV"],"targets":"TUVUTV","packets":30,"gap":46,"need":24,"urgent":[3,6,9,13,17,20,22,26,29],"priority":7,"speed_par":69,
       "risk":14,"events":[[18,"ghost","A|B",16,2],[38,"cutter","C|B",14,2],[51,"volunteer","F",31,2],[63,"push","DE",17,2,11],[87,"festival|ghost","C|A",16,3],[105,"squall","B|C",14,2],[126,"fault|cutter","C|A",13,1]]
     },
     {
@@ -29,9 +29,9 @@
       "brief":"One tower wants all the power. Keep three communities talking to each other.",
       "lesson":"Two pushes, west then east. Save a cell for the second. The ridge can reach both.",
       "success":"All three singing back. Thousands of little lights, no single tower.",
-      "budget":7,"par":6,"moves":5,"cells":3,"retries":4,"limit":5,
-      "sites":{"S":["Base",358,849,"source"],"A":["Burn",171,676,"safe"],"B":["Path",540,688,"roof"],"C":["Summit",349,495,"peak"],"D":["Mast",128,431,"exposed"],"E":["Stone",572,441,"exposed"],"F":["North",341,266,"roof"],"G":["Pilot",352,662,"guest"],"T":["Isles",123,177,"town"],"U":["Glen",591,209,"town"],"V":["Outpost",351,93,"town"]},
-      "edges":["SA","SB","AD","BE","DT","EU","AC","BC","CF","FV","FT~","FU~","DF","EF","CT~","CU~","SG","GF","DE!"],"targets":"TUVUTVVUT","packets":34,"gap":46,"need":27,"urgent":[2,5,9,12,15,18,22,24,28,31,33,34],"priority":9,"speed_par":66,
+      "budget":6,"par":5,"moves":5,"cells":3,"retries":4,"limit":5,
+      "sites":{"S":["Base",358,849,"source"],"A":["Burn",118,622,"safe"],"B":["Path",540,688,"roof"],"C":["Summit",445,472,"peak"],"D":["Mast",143,401,"exposed"],"E":["Stone",572,441,"exposed"],"F":["North",387,244,"roof"],"G":["Pilot",332,636,"guest"],"T":["Isles",101,157,"town"],"U":["Glen",591,209,"town"],"V":["Outpost",351,93,"town"]},
+      "edges":["SA","SB","AD","BE","DT","EU","AC","BC","CF","FV","FT~","FU~","DF","EF","CT~","CU~","SG","GF"],"targets":"TUVUTVVUT","packets":34,"gap":46,"need":30,"urgent":[2,5,9,12,15,18,22,24,28,31,33,34],"priority":10,"speed_par":66,
       "risk":18,"events":[[18,"cutter","D|E|C",14,2],[39,"ghost","C|A|B",17,2],[57,"volunteer","G",27,2],[67,"push","AD",17,2,12],[93,"push","BE",18,2,12],[115,"squall|cutter","C|D|E",15,1],[135,"ghost","F|C",17,2],[151,"cutter","E|D|C",11,0,8]]
     }
   ]

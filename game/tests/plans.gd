@@ -10,10 +10,10 @@ const TACTICS = [
 	["AB","EC","ABEC","ADF"],
 	["AB","CDE","ABCDE"],
 	["ACF","BDE","BD","ABCDE"],
-	["BC","ACD","BDGE","ABCE"],
+	["BDGE","ACD","ABCDE","ACDGE","BACDG","ACBEG"],
 	["AB","ACF","DCEF","ABDCF"],
 	["ACD","ABDE","ACE","ACDE"],
-	["ACF","ABDEF","ABCDFE","BCF"]
+	["ABDEF","ACDFB","ACDEF","BCDEF","ACF","BCF"]
 ]
 
 
