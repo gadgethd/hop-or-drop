@@ -40,6 +40,69 @@ func pad(k: String) -> Vector2:
 	return app.chart.centres[k] + app.chart.position
 
 
+func fits_reading_area(cards: Array, available: float, about := false) -> bool:
+	var ui = app.front
+	var rows: Array = ui.reading_layout(cards, available, about)
+	var last := 0.
+	for row in rows:
+		if row.start < last or row.title_y - row.start < 23 or row.body_y - row.title_y < 38:
+			return false
+		if row.px < 19 or row.body_y + (row.lines.size() - 1) * row.line_height + 18 > row.end:
+			return false
+		for line in row.lines:
+			if ui.text_width(line, ui.TEXT, row.px) > (621 if about else 552):
+				return false
+		last = row.end
+	return rows.size() == cards.size() and last <= available + .01
+
+
+func check_reading_layout() -> void:
+	# Minimum supported canvas minus both insets, tall notch on a 720p
+	# display, a plain 16:9 screen, and a taller portrait display.
+	var levels: Array = app.db.missions.duplicate()
+	for i in range(5, levels.size()):
+		levels.append(app.db.shift_board(i, 6, 0))
+	for h in [1048, 1174, 1280, 1600]:
+		check(fits_reading_area(app.front.CREDITS, h - 160 - 228, true), "About text at %d" % h)
+		for board in levels:
+			var run = app.Sim.new(board, 17)
+			for page in 2:
+				var cards = app.front.guide_cards(board, run.destinations.length(), page)
+				check(
+					fits_reading_area(cards, h - 160 - 152),
+					"%s field guide page %d at %d" % [board.title, page + 1, h]
+				)
+
+
+func check_safe_frames() -> void:
+	# Cutouts can be asymmetric. Include a shorter window and a long
+	# letterboxed display as well as the two physical emulator resolutions.
+	for sample in [
+		[Vector2(720, 1280), Rect2(0, 0, 720, 1280)],
+		[Vector2(1080, 2400), Rect2(0, 0, 1080, 2400)],
+		[Vector2(720, 1280), Rect2(0, 136, 720, 1144)],
+		[Vector2(720, 1280), Rect2(20, 136, 684, 1002)],
+		[Vector2(720, 1000), Rect2(28, 0, 692, 940)],
+		[Vector2(720, 2200), Rect2(0, 100, 720, 2090)],
+	]:
+		var safe: Rect2 = sample[1]
+		var frame: Rect2 = app.content_rect(sample[0], safe)
+		var scale := frame.size.x / 720.
+		var visible := frame.intersection(safe)
+		var inset := (visible.position.y - frame.position.y) / scale
+		var art: Rect2 = app.front.title_rect(frame.size / scale, inset)
+		var beacon := art.position.y + art.size.x / 720. * 526
+		check(
+			(
+				is_equal_approx(visible.size.x, frame.size.x)
+				and visible.size.y / scale > 1087.9
+				and beacon - inset > 301.9
+				and art.end.y >= frame.size.y / scale - .1
+			),
+			"safe controls and title crop for %s" % safe
+		)
+
+
 func _exercise():
 	var path = "user://spec-%s.json" % Time.get_ticks_usec()
 	app = load("res://main.tscn").instantiate()
@@ -50,6 +113,8 @@ func _exercise():
 	check(app.is_node_ready() and app.page == "title", "title ready")
 	check(app.profile.open == 0 and not app.profile.wins, "clean installation")
 	check(app.front._shift_label() == "01   /   FIRST LIGHT", "first mission on title")
+	check_reading_layout()
+	check_safe_frames()
 	var radio = app.radio
 	check(radio.effects.size() == 27 and radio.voices.size() == 10, "finite effect pool")
 	check(radio.effects.has("last_call"), "Coastwatch call sign")
@@ -237,4 +302,4 @@ func _exercise():
 		if FileAccess.file_exists(path + suffix):
 			DirAccess.remove_absolute(ProjectSettings.globalize_path(path + suffix))
 	print("INTERACTION | %d checks, %d failures" % [checks, failures])
-	quit(1 if failures or checks < 66 else 0)
+	quit(1 if failures or checks < 228 else 0)

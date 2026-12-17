@@ -104,23 +104,37 @@ func _ready() -> void:
 		tell("Recovered the last readable save.")
 
 
+func content_rect(view: Vector2, safe: Rect2) -> Rect2:
+	# Let the art fill the height behind the cutout. Reserve enough chart
+	# space between the header and controls, even on a short or inset display.
+	var factor := minf(safe.size.x / 720., minf(view.y / 1240., safe.size.y / 1088.))
+	var extent := Vector2(720 * factor, minf(view.y, 1880 * factor))
+	var origin := safe.get_center() - extent * .5
+	origin.y = clampf(origin.y, 0., view.y - extent.y)
+	return Rect2(origin, extent)
+
+
 func _layout() -> void:
-	var factor := minf(size.x / 720.0, size.y / 1240.0)
-	if factor <= 0:
+	if size.x <= 0 or size.y <= 0:
 		return
-	surface.scale = Vector2.ONE * factor
-	surface.size = Vector2(720, minf(1880, size.y / factor))
-	surface.position = (size - surface.size * factor) * .5
-	front.size = surface.size
-	safe_top = 0
-	safe_bottom = 0
+	var view := Rect2(Vector2.ZERO, size)
+	var usable := view
 	if OS.get_name() == "Android":
 		var safe := DisplayServer.get_display_safe_area()
 		var pixel := DisplayServer.window_get_size()
-		if safe.size.y > 0 and pixel.y > 0:
-			var f := size.y / float(pixel.y) / factor
-			safe_top = clampf(safe.position.y * f, 0., 106.)
-			safe_bottom = clampf((pixel.y - safe.end.y) * f, 0., 86.)
+		if safe.has_area() and pixel.x > 0 and pixel.y > 0:
+			var ratio := size / Vector2(pixel)
+			var inset := Rect2(Vector2(safe.position) * ratio, Vector2(safe.size) * ratio)
+			if view.intersects(inset):
+				usable = view.intersection(inset)
+	var frame := content_rect(size, usable)
+	var factor := frame.size.x / 720.
+	surface.scale = Vector2.ONE * factor
+	surface.size = Vector2(720, frame.size.y / factor)
+	surface.position = frame.position
+	front.size = surface.size
+	safe_top = maxf(0., (usable.position.y - frame.position.y) / factor)
+	safe_bottom = maxf(0., (frame.end.y - usable.end.y) / factor)
 	chart.position = Vector2(0, safe_top + 193)
 	chart.size = Vector2(720, surface.size.y - safe_bottom - 301 - chart.position.y)
 	chart.constrain()
@@ -240,6 +254,8 @@ func _notification(what: int) -> void:
 		NOTIFICATION_APPLICATION_RESUMED, NOTIFICATION_APPLICATION_FOCUS_IN:
 			suspended = false
 			radio.set_suspended(false)
+			# Android can change its insets without resizing the window.
+			_layout.call_deferred()
 		NOTIFICATION_WM_CLOSE_REQUEST:
 			_shutdown()
 

@@ -1,6 +1,29 @@
 extends "res://ui/ink.gd"
 
 const Director = preload("res://core/director.gd")
+const CREDITS = [
+	[
+		"",
+		"An independent game",
+		"Inspired by MeshCore. All sites and calls are fictional. Your phone never connects to a mesh or sends radio traffic."
+	],
+	[
+		"",
+		"Artwork and sound",
+		"Original Blender dioramas and a synthesised score. Every mission and sound is stored on this device."
+	],
+	[
+		"",
+		"Type",
+		"Inter by the Inter Project Authors and Source Code Pro by Adobe, under the SIL Open Font License 1.1."
+	],
+	[
+		"",
+		"Godot Engine",
+		"Copyright © 2014–2026 Godot Engine contributors. Copyright © 2007–2014 Juan Linietsky, Ariel Manzur. Licensed under MIT."
+	]
+]
+
 var sim
 var overlay := false
 var top := 0.0
@@ -107,26 +130,27 @@ func _logo(y: float, factor: float) -> void:
 	draw_set_transform(Vector2.ZERO)
 
 
+func title_rect(canvas: Vector2, inset: float) -> Rect2:
+	# Slide the skyline down on short screens to leave the wordmark clear
+	# of the camera. Use the same crop for the baked art and moving lights.
+	var scale_factor := maxf(1.0, canvas.y / 1620.0)
+	var offset := (canvas.y - 1620 * scale_factor) * .42
+	offset = minf(0, maxf(offset, inset + 302 - 526 * scale_factor))
+	return Rect2((720 - 720 * scale_factor) * .5, offset, 720 * scale_factor, 1620 * scale_factor)
+
+
 func _backdrop() -> void:
 	draw_rect(Rect2(Vector2.ZERO, size), INK)
 	if not art:
 		art = texture("title")
-	var scale_factor := maxf(1.0, size.y / 1620.0)
-	var rect := Rect2(
-		(720 - 720 * scale_factor) * .5,
-		(size.y - 1620 * scale_factor) * .42,
-		720 * scale_factor,
-		1620 * scale_factor
-	)
-	draw_texture_rect(art, rect, false)
+	draw_texture_rect(art, title_rect(size, top), false)
 	band(Rect2(0, size.y * .602, size.x, size.y * .34), CLEAR, col(DEEP, .98))
 	band(Rect2(0, size.y * .942, size.x, size.y * .058), col(DEEP, .98), DEEP)
 
 
 func _sky() -> void:
-	var factor := maxf(1.0, size.y / 1620.0)
-	var rect := Rect2((720 - 720 * factor) * .5, (size.y - 1620 * factor) * .42, 720 * factor, 1620 * factor)
-	var scale_factor := factor
+	var rect := title_rect(size, host.safe_top)
+	var scale_factor := rect.size.x / 720.
 	var tm: float = host.world_time if host.prefs.motion else .13
 	var mast := rect.position + Vector2(200, 526) * scale_factor
 	for i in 2:
@@ -177,9 +201,9 @@ func _shift_label() -> String:
 
 func _title() -> void:
 	_backdrop()
-	var span := bottom - top
-	var signal_y := 526.0 * maxf(1, size.y / 1620.0) + minf(0, size.y - 1620) * .42
-	var mark_scale := clampf((signal_y - top - 48.0) / 365., .76, 1.065)
+	var rect := title_rect(size, top)
+	var signal_y := rect.position.y + 526.0 * rect.size.x / 720.
+	var mark_scale := minf(clampf((signal_y - top - 48.0) / 365., .76, 1.065), (signal_y - top) / 374.)
 	var y: float = top + (signal_y - top) * .477
 	_logo(y, mark_scale)
 	var control_y := bottom - 311
@@ -812,7 +836,9 @@ func _results() -> void:
 
 func _settings() -> void:
 	var y := _base("Settings", "Sound & display")
-	var spacing := clampf((bottom - y - 245) / 7, 110, 147)
+	# Keep the sound check clear of the footer even with two screen cutouts.
+	var minimum := minf(110, (bottom - y - 190) / 7)
+	var spacing := clampf((bottom - y - 245) / 7, minimum, 147)
 	for key in ["music", "effects", "ambient", "mute", "motion", "haptic", "fps"]:
 		var v = host.prefs[key]
 		var names := {
@@ -854,42 +880,66 @@ func _settings() -> void:
 	txt("SAVED ON THIS DEVICE", 360, bottom - 45, 20, MIST, MONO, 1)
 
 
+# Share the free height after measuring the actual wrapped copy. A long
+# dispatch gets more room than a two-line objective. Keep the touch targets
+# at the bottom fixed across pages and Android display cutouts.
+func reading_layout(cards: Array, available: float, about := false) -> Array:
+	var width := 621 if about else 552
+	var px := 24 if about else 22
+	var rows := []
+	var free := 0.0
+	var line_height := 0
+	while true:
+		rows.clear()
+		free = available
+		line_height = roundi(px * 1.25)
+		for card in cards:
+			var lines := lines_for(card[2], width, px)
+			rows.append(
+				{"icon": card[0], "caption": card[1], "lines": lines, "px": px, "line_height": line_height}
+			)
+			free -= lines.size() * line_height
+		if free >= cards.size() * 64 or px <= 19:
+			break
+		px -= 1
+	var space := minf(free / rows.size(), 160)
+	var y := 0.0
+	for row in rows:
+		row.start = y
+		row.title_y = y + (space - 12) * .5
+		row.body_y = row.title_y + 43
+		y += space + row.lines.size() * line_height
+		row.end = y
+	return rows
+
+
+func _reading(cards: Array, y: float, available: float, about := false) -> float:
+	var rows := reading_layout(cards, available, about)
+	var x := 44 if about else 121
+	for row in rows:
+		if not about:
+			var start: float = y + row.start
+			draw_line(Vector2(38, start), Vector2(682, start), LINE, 1.6)
+			glyph(row.icon, Vector2(71, y + row.title_y), 42, HONEY)
+		txt(row.caption, x, y + row.title_y, 32 if about else 30, HONEY if about else WHITE, BOLD)
+		var line_y: float = y + row.body_y
+		for line in row.lines:
+			txt(line, x, line_y, row.px, WHITE if about else MIST, TEXT)
+			line_y += row.line_height
+	return y + rows.back().end
+
+
 func _credits() -> void:
 	var y := _base("About", "Hop or Drop   /   1.0")
-	var content: Array = [
-		[
-			"An independent game",
-			"Inspired by MeshCore. All sites and calls are fictional. Your phone never connects to a mesh or sends radio traffic."
-		],
-		[
-			"Artwork and sound",
-			"Original Blender dioramas and a synthesised score. Every mission and sound is stored on this device."
-		],
-		[
-			"Type",
-			"Inter by the Inter Project Authors and Source Code Pro by Adobe, under the SIL Open Font License 1.1."
-		],
-		[
-			"Godot Engine",
-			"Copyright © 2014–2026 Godot Engine contributors. Copyright © 2007–2014 Juan Linietsky, Ariel Manzur. Licensed under MIT."
-		]
-	]
-	for card in content:
-		txt(card[0], 43, y + 30, 32, HONEY, BOLD)
-		y = paragraph(card[1], 44, y + 85, 621, 24, WHITE, TEXT, false, 4) + 52
-	txt("godotengine.org/license", 44, y, 22, MINT, MONO)
-	txt("Licence texts are included with this game.", 44, y + 52, 22, MIST, TEXT)
+	y = _reading(CREDITS, y, bottom - y - 228, true)
+	txt("godotengine.org/license", 44, y + 9, 22, MINT, MONO)
+	txt("Licence texts are included with this game.", 44, y + 51, 22, MIST, TEXT)
 	button("back", Rect2(35, bottom - 136, 650, 95), "Done", "", "primary")
 
 
-func _help() -> void:
-	var m: Dictionary = sim.level
-	var tag: String = m.title + "    /    SEED " + str(sim.seed_code)
-	if m.has("endless"):
-		tag = m.title + "    /    DEAL %03d" % m.shift_seed
-	var y := _base("Field guide", tag)
+func guide_cards(m: Dictionary, flag_count: int, page: int) -> Array:
 	var objective: String = "Deliver %d of %d letters, including %d urgent." % [m.need, m.packets, m.priority]
-	if sim.destinations.length() > 1:
+	if flag_count > 1:
 		objective += " Reach every flag at least once."
 	if m.must:
 		objective += " The final Coastwatch call must arrive."
@@ -953,13 +1003,16 @@ func _help() -> void:
 			"Shift points",
 			"100 per letter. Add 50 for urgent and 25 for a rescue. Win for 250 plus 15 per unused cell or resend."
 		]
-	var step := minf(238.0, (bottom - y - 160) / 5.)
-	for info in pages[host.guide_page]:
-		draw_line(Vector2(38, y), Vector2(682, y), LINE, 1.6)
-		glyph(info[0], Vector2(71, y + 45), 42, HONEY)
-		txt(info[1], 121, y + 44, 30, WHITE, BOLD)
-		paragraph(info[2], 121, y + 89, 552, 22, MIST, TEXT, false, 4)
-		y += step
+	return pages[page]
+
+
+func _help() -> void:
+	var m: Dictionary = sim.level
+	var tag: String = m.title + "    /    SEED " + str(sim.seed_code)
+	if m.has("endless"):
+		tag = m.title + "    /    DEAL %03d" % m.shift_seed
+	var y := _base("Field guide", tag)
+	_reading(guide_cards(m, sim.destinations.length(), host.guide_page), y, bottom - y - 152)
 	button(
 		"guide_flip",
 		Rect2(30, bottom - 132, 318, 95),
