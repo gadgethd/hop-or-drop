@@ -54,9 +54,17 @@ jobs:
             mv "$tmp/cmdline-tools" "$cli"
           fi
           grep -Fx 'Pkg.Revision=19.0' "$cli/source.properties"
-          "$cli/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --install \
-            "platforms;android-36" "build-tools;36.1.0" \
-            "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64"
+          # A truncated emulator download can fail while sdkmanager unpacks it.
+          for attempt in 1 2 3; do
+            if "$cli/bin/sdkmanager" --sdk_root="$ANDROID_HOME" --install \
+              "platforms;android-36" "build-tools;36.1.0" \
+              "emulator" "platform-tools" "system-images;android-35;google_apis;x86_64"; then
+              break
+            fi
+            if (( attempt == 3 )); then exit 1; fi
+            echo "::warning::Android SDK installation failed on attempt $attempt. Retrying."
+            sleep "$((attempt * 10))"
+          done
           # Even a version probe loads the GUI and libpulse without -no-window.
           "$ANDROID_HOME/emulator/emulator" -no-window -no-audio -version | sed -n "1p"
           grep '^Pkg.Revision' "$ANDROID_HOME/platform-tools/source.properties" \
