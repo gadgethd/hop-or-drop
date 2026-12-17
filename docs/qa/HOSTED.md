@@ -1,6 +1,6 @@
 # GitHub build and device checks
 
-The private [Android APK workflow](https://github.com/gadgethd/hop-or-drop/actions/workflows/android.yml) tests each main push, pull request into main and manual run. Use the latest green main run for a new download. Each workflow job creates a new test signature, so checksums below apply only to their linked artifacts. The two links below identify the exact builds used in these tests on 16–17 December 2026 UTC. GitHub restricts the artifacts to signed-in readers with repository access and retains them for up to 90 days.
+The [Android APK workflow](https://github.com/gadgethd/hop-or-drop/actions/workflows/android.yml) tests pushes to main, pull requests into main, manual runs and tag pushes. Use [Releases](https://github.com/gadgethd/hop-or-drop/releases/latest) for public APK downloads. Each workflow job creates a new test signature, so checksums below apply only to their linked artifacts. The two links below identify the exact builds used in these tests on 16–17 December 2026 UTC. GitHub restricts the artifacts to signed-in readers with repository access and retains them for up to 90 days.
 
 | Tested revision | Run and package | SHA-256 of the signed APK |
 | --- | --- | --- |

@@ -8,7 +8,7 @@ Britain’s power grid is down. You’re the volunteer on the night shift. Put a
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/title.png" width="202" alt="The radio tower and lighthouse at sunset on the Android title screen"> | <img src="docs/screenshots/coastwatch.png" width="202" alt="The same mint letter fans out over three links on Coastwatch"> | <img src="docs/screenshots/cutter.png" width="202" alt="A Cutter locks on to the exposed relay and Guard lights up"> | <img src="docs/screenshots/result.png" width="202" alt="Coastwatch saved with all 23 letters and all six urgent calls delivered"> |
 
-[Watch Coastwatch with game audio · 38 seconds](docs/gameplay.mp4) · [Get the Android build](https://github.com/gadgethd/hop-or-drop/actions/workflows/android.yml) · [See how the downloads played](docs/qa/HOSTED.md)
+[Watch Coastwatch with game audio · 38 seconds](docs/gameplay.mp4) · [Download the APK](https://github.com/gadgethd/hop-or-drop/releases/latest/download/Hop-or-Drop-test.apk) · [See how the downloads played](docs/qa/HOSTED.md)
 
 ## Play a shift
 
@@ -33,7 +33,7 @@ Britain’s power grid is down. You’re the volunteer on the night shift. Put a
 
 ## Install the APK
 
-Open [Android APK in Actions](https://github.com/gadgethd/hop-or-drop/actions/workflows/android.yml) while signed in to an account with access. Choose a green **main** run. Under **Artifacts**, download **Hop-or-Drop-Android-test-…** and extract it. The archive contains the signed APK, `REVISION.txt` and `SHA256SUMS`. Check the revision against the run and verify the checksum in the extracted folder.
+**[Download the latest APK](https://github.com/gadgethd/hop-or-drop/releases/latest/download/Hop-or-Drop-test.apk)** and open it on Android. No GitHub account is required. The [release page](https://github.com/gadgethd/hop-or-drop/releases/latest) also has `REVISION.txt` and `SHA256SUMS`. To check the download and install with ADB, put all three files in one folder and run the following commands.
 
 ```bash
 cat REVISION.txt
@@ -41,7 +41,7 @@ sha256sum -c SHA256SUMS
 adb -s "$ANDROID_SERIAL" install Hop-or-Drop-test.apk
 ```
 
-You can also open the extracted APK with Android’s package installer. The package is `io.github.gadgethd.hopordrop`. It uses Godot’s native Android release template, OpenGL ES 3 and a **test signature**. It includes arm64-v8a and x86_64, targets API 36 and declares API 24 as its minimum. Tested on Android 15 and 16 emulators at 1080 × 2400 and 720 × 1280, including a 16 KB page-size image. No physical handset was tested.
+The package is `io.github.gadgethd.hopordrop`. It uses Godot’s native Android release template, OpenGL ES 3 and a **test signature**. It includes arm64-v8a and x86_64, targets API 36 and declares API 24 as its minimum. Tested on Android 15 and 16 emulators at 1080 × 2400 and 720 × 1280, including a 16 KB page-size image. No physical handset was tested.
 
 **Installing a new test build can erase progress.** A clean checkout or new Actions run creates a new signing key. Android will reject an in-place update signed by another key. Removing the old app to install the new build also removes its local save. Builds from the same local checkout reuse the key under ignored `build/sign-test/` until removed. No production key, account, ads, analytics, backend, network or radio permissions. There is no store release.
 
@@ -71,7 +71,18 @@ sdkmanager --install "emulator" "system-images;android-35;google_apis;x86_64"
 tools/smoke.sh
 ```
 
-The [workflow](.github/workflows/android.yml) runs on pushes to main, pull requests into main and manual dispatch. It uses read-only repository access and publishes a test artifact after the emulator check. The Android SDK distributes emulator and platform-tools updates on rolling channels. The [test notes](docs/qa/README.md) record the local versions and scope of verification.
+## Publish a GitHub Release
+
+The [workflow](.github/workflows/android.yml) builds on main pushes, pull requests into main, manual runs and tag pushes. Every pushed tag on a commit containing this workflow triggers a public release after the build and offline emulator tests pass. Only the tag publishing job has write access. It uses the tested APK and publishes the checksum and revision alongside it. Reruns leave existing releases untouched.
+
+Before tagging, update `version/name` and increment `version/code` in [the Android preset](game/export_presets.cfg), then commit the change. For example, to release version 1.0.1 from that commit, run
+
+```bash
+git tag v1.0.1
+git push origin v1.0.1
+```
+
+Use the [Actions artifacts](https://github.com/gadgethd/hop-or-drop/actions/workflows/android.yml) for untagged builds while signed in to GitHub. The Android SDK distributes emulator and platform-tools updates on rolling channels. The [test notes](docs/qa/README.md) record the local versions and scope of verification.
 
 ## Inside the game
 

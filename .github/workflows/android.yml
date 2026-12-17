@@ -3,6 +3,7 @@ name: Android APK
 on:
   push:
     branches: [main]
+    tags: ["**"]
   pull_request:
     branches: [main]
   workflow_dispatch:
@@ -13,6 +14,7 @@ permissions:
 jobs:
   android:
     name: Test, export and play
+    if: github.event.deleted != true
     runs-on: ubuntu-24.04
     timeout-minutes: 32
     env:
@@ -114,3 +116,43 @@ jobs:
           compression-level: 0
           if-no-files-found: error
           retention-days: 90
+
+  release:
+    name: Publish tagged APK
+    needs: android
+    if: github.event_name == 'push' && github.ref_type == 'tag'
+    permissions:
+      contents: write
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    steps:
+      - name: Download the package that passed the emulator check
+        uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
+        with:
+          name: Hop-or-Drop-Android-test-${{ github.sha }}
+          path: dist
+
+      - name: Verify tag, revision and checksum, then publish
+        working-directory: dist
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+        shell: bash
+        run: |
+          set -euo pipefail
+          test "$(cat REVISION.txt)" = "$GITHUB_SHA"
+          test "$(sha256sum Hop-or-Drop-test.apk)" = "$(cat SHA256SUMS)"
+          ref="$(jq -rn --arg ref "$GITHUB_REF" '$ref | @uri')"
+          test "$(gh api "repos/$GH_REPO/commits/$ref" --jq .sha)" = "$GITHUB_SHA"
+
+          # Never replace an existing APK with a differently signed rerun.
+          if gh release view --json url --jq .url -- "$GITHUB_REF_NAME"; then
+            echo "A release already exists for this tag. Leaving it unchanged."
+            exit 0
+          fi
+          gh release create --verify-tag \
+            --title "Hop or Drop $GITHUB_REF_NAME" \
+            --notes "Download **Hop-or-Drop-test.apk** for Android. This test build uses a fresh signing key. Uninstalling an older build to change signatures deletes its local saves.
+
+          [Build and emulator checks]($GITHUB_SERVER_URL/$GH_REPO/actions/runs/$GITHUB_RUN_ID) · Commit \`$GITHUB_SHA\`" \
+            -- "$GITHUB_REF_NAME" Hop-or-Drop-test.apk SHA256SUMS REVISION.txt
