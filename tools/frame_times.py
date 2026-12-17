@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""Measure actual present intervals for the app's SurfaceView on an Android 15 AVD."""
+"""Measure actual present intervals for the game's SurfaceView on an Android 15 or 16 AVD."""
 
 import argparse
 import itertools

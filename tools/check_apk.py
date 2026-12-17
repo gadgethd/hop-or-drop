@@ -5,6 +5,7 @@ import argparse
 import hashlib
 import json
 import re
+import struct
 import zipfile
 from pathlib import Path
 
@@ -14,6 +15,29 @@ GAME = Path(__file__).resolve().parents[1] / "game"
 def require(yes, message):
     if not yes:
         raise SystemExit(message)
+
+
+def check_native(archive, name):
+    # zipalign checks archive offsets. The loader also needs the segments
+    # within each ELF to be aligned, even for a compressed .so in the APK.
+    data = archive.read(name)
+    abi = name.split("/")[1]
+    require(data.startswith(b"\x7fELF\x02\x01"), "Expected 64-bit little-endian ELF in " + name)
+    machine = struct.unpack_from("<H", data, 18)[0]
+    require(machine == {"arm64-v8a": 183, "x86_64": 62}.get(abi), "ABI mismatch in " + name)
+    start = struct.unpack_from("<Q", data, 32)[0]
+    size, count = struct.unpack_from("<HH", data, 54)
+    require(size == 56 and start + count * size <= len(data), "Bad program headers in " + name)
+    loads = 0
+    for index in range(count):
+        kind, _, offset, address, _, _, _, alignment = struct.unpack_from(
+            "<IIQQQQQQ", data, start + index * size
+        )
+        if kind == 1:  # PT_LOAD
+            require(alignment >= 16384 and (offset - address) % 16384 == 0, "16 KB alignment in " + name)
+            loads += 1
+    require(loads, "No loadable segment in " + name)
+    return loads
 
 
 def content_digest(archive):
@@ -46,6 +70,9 @@ def audit(path, match):
         )
         for abi in ["arm64-v8a", "x86_64"]:
             require("lib/" + abi + "/libgodot_android.so" in files, "Missing Godot library " + abi)
+        libraries = sorted(n for n in files if n.startswith("lib/") and n.endswith(".so"))
+        segments = sum(check_native(archive, n) for n in libraries)
+        print(f"16 KB ELF alignment verified on {segments} segments in {len(libraries)} native libraries")
         require("assets/project.binary" in files, "No Godot project")
         require("assets/assets.sparsepck" in files, "No Godot asset index")
         for folder, suffix in [

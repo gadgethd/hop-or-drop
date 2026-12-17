@@ -8,7 +8,7 @@ Britain’s power grid is down. You’re the volunteer on the night shift. Put a
 | :---: | :---: | :---: | :---: |
 | <img src="docs/screenshots/title.png" width="202" alt="The radio tower and lighthouse at sunset on the Android title screen"> | <img src="docs/screenshots/coastwatch.png" width="202" alt="The same mint letter fans out over three links on Coastwatch"> | <img src="docs/screenshots/cutter.png" width="202" alt="A Cutter locks on to the exposed relay and Guard lights up"> | <img src="docs/screenshots/result.png" width="202" alt="Coastwatch saved with all 23 letters and all six urgent calls delivered"> |
 
-[Watch Coastwatch with game audio · 38 seconds](docs/gameplay.mp4) · [Get the Android build](https://github.com/gadgethd/hop-or-drop/actions/workflows/android.yml) · [Read the playtest report](docs/qa/README.md)
+[Watch Coastwatch with game audio · 38 seconds](docs/gameplay.mp4) · [Get the Android build](https://github.com/gadgethd/hop-or-drop/actions/workflows/android.yml) · [See how the downloads played](docs/qa/HOSTED.md)
 
 ## Play a shift
 
@@ -47,9 +47,13 @@ You can also open the extracted APK with Android’s package installer. The pack
 
 ## Build from source
 
-For Linux x86-64, use Git, Bash, curl, unzip, OpenSSL, Python 3.10+ and a JDK with `keytool`. The tested JDK is Temurin 21.0.12+8. Point `JAVA_HOME` and `ANDROID_HOME` at the JDK and an Android SDK, with `sdkmanager` on PATH and the relevant SDK licences accepted. Run from the repository root.
+For Linux x86-64, use Git, Bash, curl, unzip, OpenSSL, Python 3.10+ and a JDK with `keytool`. The tested JDK is Temurin 21.0.12+8. Point `JAVA_HOME` and `ANDROID_HOME` at the JDK and an Android SDK, with `sdkmanager` on PATH and the relevant SDK licences accepted. Godot also checks for the standard `cmdline-tools/latest` directory, even with the versioned package installed. Run from the repository root.
 
 ```bash
+# Android Studio normally provides this directory. Standalone SDKs may need it.
+if [ ! -x "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" ]; then
+  sdkmanager --install "cmdline-tools;latest"
+fi
 sdkmanager --install "cmdline-tools;19.0" "platforms;android-36" \
   "build-tools;36.1.0" "platform-tools"
 tools/get-godot.sh
@@ -60,7 +64,7 @@ DEALS=512 tools/assemble.sh
 
 [The bootstrap](tools/get-godot.sh) verifies SHA-256 for the [Godot 4.8 stable](https://github.com/godotengine/godot/releases/tag/4.8-stable) editor and templates. The build imports the committed assets, tests the simulator, rejects five deliberately broken implementations, exercises the controller, checks medals and sweeps the deals before export. Omit `DEALS=512` for a 12-deal development pass. The final steps align, sign and verify `dist/Hop-or-Drop-test.apk`, reject requested permissions, and compare every imported asset against the APK. Signing and archive metadata can vary across builds.
 
-For a disposable offline install and launch test with KVM, also install the emulator and API 35 image.
+For a disposable offline install and launch test with KVM, also install the emulator and API 35 image. Keep the Android SDK itself in a path without spaces for the command-line AVD manager. Leave at least 8 GiB free after installing the image. The emulator reserves 6 GiB plus headroom for its data partition.
 
 ```bash
 sdkmanager --install "emulator" "system-images;android-35;google_apis;x86_64"

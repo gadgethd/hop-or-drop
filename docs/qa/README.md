@@ -1,6 +1,6 @@
 # How Hop or Drop was tested
 
-The release pass used a local build from the same game source as the Android workflow. The captures below came from the installed app. Tests used emulators and AI operators. There was no human playtest or physical handset. [Independent tester’s report](INDEPENDENT.md) · [Sound evidence](AUDIO.md) · [Release checklist](CHECKLIST.md)
+We played local APKs and packages downloaded from GitHub Actions. All gameplay captures came from the installed Android app. [Hosted builds and download checks](HOSTED.md) record the revisions separately. Tests used emulators and AI operators. There was no human playtest or physical handset. [Independent tester’s report](INDEPENDENT.md) · [Sound evidence](AUDIO.md) · [Release checklist](CHECKLIST.md)
 
 ## Rules and coverage
 
@@ -10,7 +10,7 @@ A clean clone was imported with Godot 4.8 stable, revision `6b1d9928d`, before t
 | --- | --- |
 | [Known answers and pack validation](../../game/tests/run.gd) | 2,234 checks passed. One and many hops, fan-out and merging, direct paths, relay limits, congestion, urgent order, terrain, downed sites, score thresholds, hazard timing, identical retries, save corruption, and the example terrain pack. |
 | [Mutation controls](../../tools/mutate.py) | The control passed. All five separately broken versions failed the intended assertion. Changes disabled duplicate suppression, passed a terrain barrier, broke the repeater cap, removed the priority threshold or made a filter free. |
-| [Controller and mixer](../../game/tests/interaction.gd) | 66 checks passed. Includes touch, zoom, Android long-press and Back events, exact pause and restore, audio buses, winning and replaying a shift, and the last call clearing a dark Ridge. |
+| [Controller and mixer](../../game/tests/interaction.gd) | 228 checks passed. The original 66 cover touch, zoom, long press, Back, exact pause and restore, buses, replays and the last call clearing Ridge. Another 156 check the guide and credits at four heights. Six check usable display bounds and the title crop. |
 | [Default-board enumeration](../../game/tests/medals.gd) | 242 affordable launchable builds. 166 won under at least one tested policy, including 80 that won without further input. At least two winning builds on every board. Each medal was earned on every board across attempts. |
 | [Campaign sweep](../../game/tests/sweep.gd) | 12 × 512 = **6,144** board/deal pairs. A legal win for every pair. |
 | [Endless sweep](../../game/tests/sweep.gd) | 7 × 512 = **3,584** pairs at maximum quota. A legal win for every pair. |
@@ -23,11 +23,13 @@ For the first winning policy we compared ten times the number of drops plus spen
 
 ## Android play
 
-The primary test phone was a dedicated x86_64 Android 15 emulator, API 35, 1080 × 2400 at 420 dpi, 4 KB pages. Other runs used 720 × 1280 at 320 dpi on API 35 with software graphics, plus Android 16 API 36 with 16 KB pages. Local tools included emulator 37.3.10, platform-tools 37.0.1, build-tools 36.1.0, SDK 36 and Temurin 21.0.12+8 on Linux. Airplane mode was on, Wi-Fi and data were disabled and the APK requested no Android permissions.
+The primary test phone was a dedicated x86_64 Android 15 emulator, API 35, 1080 × 2400 at 420 dpi, 4 KB pages. Other runs used 720 × 1280 at 320 dpi on API 35 with software graphics, plus Android 16 API 36 with 16 KB pages. Local tools included emulator 37.1.11 on API 35 and 37.3.10 on API 36, platform-tools 37.0.1, build-tools 36.1.0, SDK 36 and Temurin 21.0.12+8 on Linux. Airplane mode was on, Wi-Fi and data were disabled and the APK requested no Android permissions.
 
 Android input, normal launches, screen captures, app-specific process diagnostics and digital audio were used for acceptance. No edited profile, skip-level option, input into the game process, network connection or test code in the APK. A separate [blind playtest](INDEPENDENT.md) included nine finished attempts and follow-up on replacement builds.
 
 ### A complete run from a clean profile
+
+These two local runs were made before the additional camera-cutout tests. The updated game subsequently went through the [hosted build and device checks](HOSTED.md).
 
 The table records a continuous [1080 × 2400 playthrough](measurements/campaign-api35.jsonl), including navigation, placement and result screens. The pilot used the normal speed button after launch and responded to visible controls. The board IDs refer to the [mission data](../../game/campaign). Mail includes urgent letters. Time is mean delivery time in game seconds.
 
@@ -78,6 +80,20 @@ The 38.4-second video is a sequence of real-time cuts from one 1× run. The capt
 | --- | --- | --- | --- |
 | <img src="../screenshots/first-light.png" width="186" alt="Three tutorial medals on the Android 16 emulator"> | <img src="../screenshots/ghost.png" width="186" alt="Ghost traffic over Lifeboat on the Welsh coast"> | <img src="../screenshots/filter.png" width="186" alt="Filter applied to Lifeboat and a gold letter delivered"> | <img src="../screenshots/push.png" width="186" alt="The Blackout marks Burn and Mast in the Highlands"> |
 
+### A perfect finale using a different response
+
+Only Our Voices, seed 40168, Android 16, 720 × 1280. I replayed this shift at 1× with a simulated camera cutout and five kit. The opening layout was the same ABDEF as in the full campaign. The timing of the first intervention changed the route.
+
+1. Let the first Cutter take Mast. Tap Resend while Mast is down. The call to Isles arrives via North on the eastern branch. Its longer path now avoids Burn.
+2. Leave the Ghost at Burn and the western push alone. All three flags still have service. When the next push marks Path and Stone, tap those two masts near the end of the warning. Both stay online.
+3. Let the next Cutter take Mast. Spend the final cell filtering North. Stone falls at the end, but the west has recovered. The last gold call floods out and can still arrive.
+
+| Western branch down | Two cells for the east | Last cell at North | All three medals |
+| :---: | :---: | :---: | :---: |
+| <img src="../screenshots/west-outage.png" width="175" alt="Burn and Mast are offline while the gold call reaches Outpost"> | <img src="../screenshots/east-guard.png" width="175" alt="Both Path and Stone have shields for the eastern push"> | <img src="../screenshots/north-filter.png" width="175" alt="North filters Ghost traffic with the last cell"> | <img src="../screenshots/highlands-gold.png" width="175" alt="Britain online with 34 of 34, 12 urgent and all three medals"> |
+
+The earlier run lost a letter but was slightly faster on average. This one delivered **34/34, 12/12 urgent, 4.77 s mean**, without moving a mast or changing speed. Android reported no runtime or script errors for the game process.
+
 ### Retry and persistence
 
 Steel & Spray seed 4998, no response at Stacks or Terrace. The shift ended at 6/13 mail and 2/3 urgent. **One tap** on Retry reset both sites and all four kit, with seed 4998 still shown. The upper bound was **371.21 ms**, timed from before the Android input command to receipt of the full 10 MB raw frame. We then compared its controls with the original empty board. This includes ADB transport.
@@ -98,6 +114,12 @@ Endless deal 407 began on Low Water. The first shift ended at 23/23 and 7/7, wit
 - On API 36 a Back key from Settings could skip Pause, and a Back key on the board could open and instantly close Pause. Edge-swipe and navigation-bar Back worked. The controller now combines paired system callbacks within 120 ms. Replays on the smaller display confirmed board → Pause → Settings → Pause → board, plus an edge swipe and a tap on Android’s visible Back button. App buttons remain immediate. The Godot template has both an [activity callback](https://github.com/godotengine/godot/blob/4.8-stable/platform/android/java/lib/src/main/java/org/godotengine/godot/GodotActivity.kt#L150-L151) and a [key event path](https://github.com/godotengine/godot/blob/4.8-stable/platform/android/android_input_handler.cpp#L135-L139).
 - Early cold launches could disappear during Android resource overlay changes. This was reproduced by changing navigation mode. [Template preparation](../../tools/prepare_android.py) now sets the [assetsPaths configuration bit](https://github.com/aosp-mirror/platform_frameworks_base/blob/android-16.0.0_r1/core/res/res/values/attrs_manifest.xml#L995-L997) on the one matching game activity before alignment and signing. Android can pass the change through to the existing renderer. Three round trips between button and gesture modes kept the same live process. The disposable emulator test repeats the switch. Some subsequent emulator boots logged a cached-shader warning and recompiled successfully.
 - The [audio report](AUDIO.md) includes digital silence at mute and Home, independent bus checks, waveform matching, seam timing and mono analysis. No microphone was used. No acoustic listening test, tactile strength measurement, battery or thermal benchmark was performed.
+
+### Camera cutouts
+
+The 720 × 1280 Android 16 emulator exposed a line of the last mission’s dispatch crossing a separator. The About button also hid a line about licences. A larger simulated cutout extended 136 px from the top, past the old 106-unit cap. The app now sizes the safe area from Android’s reported rectangle, checks it on focus, and moves the wordmark and beacon together. The guide measures wrapped lines before laying out its rows. The footer reserves space for its controls.
+
+I used the Android tall and double cutout overlays, saved the five-relay board, installed a same-key update, launched from cold and resumed with all flags linked. Both [guide pages](../screenshots/guide-cutout.png), Settings and [About](../screenshots/about-cutout.png) were checked again before playing the full shift above. The cutout area is blank in an Android screenshot. The reserved pixels at the top stay clear of the controls. The overlay was then disabled.
 
 ## Frame pacing
 
@@ -131,5 +153,7 @@ python3 tools/check_retries.py "$serial" .work/retries --count 40
 # Run during a normal-speed shift with the chosen FPS setting.
 python3 tools/frame_times.py "$serial" 60 .work/present-times.json
 ```
+
+The default pilot taps the speed button twice in each mission. To reproduce the normal-speed run on a fresh profile, use `python3 tools/play_campaign.py "$serial" .work/uk-normal --title --speed 1`. To start at an unlocked board, open its empty map first, omit `--title` and specify `--first` and `--last` with mission numbers. The tap coordinates are specific to the emulator sizes and insets above.
 
 For the paired Coastwatch test, follow the timed recipe above without changing speed. For sound, use the separate [playback capture commands](AUDIO.md#reproduce). The CI smoke test uses its own temporary offline 720 × 1280 API 35 emulator and does not need Pillow.

@@ -1,0 +1,31 @@
+{"seconds":0.095,"mission":0,"pss_kib":164125,"rss_kib":281852}
+{"seconds":0.885,"mission":0,"event":"title"}
+{"seconds":0.886,"mission":0,"action":"Start shift","x":540,"y":2014}
+{"seconds":2.489,"mission":1,"action":"Mill Bank","x":321,"y":1160}
+{"seconds":3.662,"mission":1,"action":"Launch","x":811,"y":2290}
+{"seconds":5.15,"mission":1,"event":"first packet in flight"}
+{"seconds":14.402,"mission":1,"action":"Guard/filter","x":198,"y":2290}
+{"seconds":35.643,"mission":1,"pss_kib":171238,"rss_kib":290444}
+{"seconds":35.643,"mission":1,"outcome":"won","wall_time":31.4}
+{"seconds":35.648,"mission":1,"action":"Next mission","x":540,"y":1630}
+{"seconds":37.232,"mission":2,"action":"Stacks","x":273,"y":1283}
+{"seconds":37.436,"mission":2,"action":"Yards","x":684,"y":1494}
+{"seconds":37.64,"mission":2,"action":"Terrace","x":606,"y":989}
+{"seconds":38.79,"mission":2,"action":"Launch","x":811,"y":2290}
+{"seconds":50.789,"mission":2,"action":"Guard/filter","x":198,"y":2290}
+{"seconds":79.71,"mission":2,"action":"Guard/filter","x":198,"y":2290}
+{"seconds":106.635,"mission":2,"action":"Resend held letter","x":583,"y":2290}
+{"seconds":123.405,"mission":2,"pss_kib":171462,"rss_kib":292512}
+{"seconds":123.405,"mission":2,"outcome":"won","wall_time":83.46}
+{"seconds":123.412,"mission":2,"action":"Next mission","x":540,"y":1630}
+{"seconds":125.564,"mission":3,"action":"Silos","x":266,"y":1392}
+{"seconds":125.795,"mission":3,"action":"Ridge","x":344,"y":948}
+{"seconds":126.028,"mission":3,"action":"Steps","x":802,"y":1497}
+{"seconds":126.253,"mission":3,"action":"Cutting","x":732,"y":1150}
+{"seconds":126.515,"mission":3,"action":"Cottages","x":861,"y":833}
+{"seconds":128.216,"mission":3,"action":"Launch","x":811,"y":2290}
+{"seconds":142.377,"mission":3,"action":"Guard/filter","x":198,"y":2290}
+{"seconds":166.99,"mission":3,"action":"Guard/filter","x":198,"y":2290}
+{"seconds":200.735,"mission":3,"action":"Resend held letter","x":583,"y":2290}
+{"seconds":245.166,"mission":3,"pss_kib":173783,"rss_kib":293280}
+{"seconds":245.166,"mission":3,"outcome":"won","wall_time":116.26}

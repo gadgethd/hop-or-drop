@@ -32,14 +32,19 @@ def source(name):
     return resample_poly(x[:, 0], HZ, rate)
 
 
-def match(x, template):
+def correlations(x, template):
     # Match with positive gain only. A constant gain from the Android mixer
     # or a bus fader does not affect the score.
     size = len(template)
+    require(size > 0 and len(x) >= size, "Capture is shorter than the reference")
     energy = np.insert(np.cumsum(x * x), 0, 0)
     power = np.maximum(energy[size:] - energy[:-size], 0)
     products = correlate(x, template, "valid", method="fft")
-    scores = products / (np.sqrt(power) * np.linalg.norm(template) + 1e-12)
+    return products / (np.sqrt(power) * np.linalg.norm(template) + 1e-12)
+
+
+def match(x, template):
+    scores = correlations(x, template)
     best = int(np.argmax(scores))
     return best, float(scores[best])
 

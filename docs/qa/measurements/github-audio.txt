@@ -1,0 +1,12 @@
+default: -13.04 dBFS peak
+music and air down: digital silence
+effects only: -5.68 dBFS peak
+all faders down: digital silence
+restored: -13.83 dBFS peak
+mute: digital silence
+unmute: -13.25 dBFS peak
+Home: digital silence
+return: -14.05 dBFS peak
+rescue: 6.852 s, correlation 0.999742
+score_tees.ogg: seam at 47.206 s, correlation 0.999962, period 48.000479 s, repeat correlation 0.999841
+air_estuary.ogg: seam at 11.986 s, correlation 0.999739, period 28.000271 s, repeat correlation 0.999920

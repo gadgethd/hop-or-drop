@@ -1,0 +1,157 @@
+Android 15, 1080 × 2400, game at 1×, default mix.
+GitHub run 49938224654, f60a94e3fbb429292925b48a3a306b6337c96f76.
+Input filenames in the commands refer to test recordings on the dedicated emulator.
+
+02  Steel & Spray
+python audio/verify_mix.py tees steel.wav --crackle --cues squall fault guard down held
+tees 71.77 s, peak -4.85 dBFS, mono change -0.060 dB
+weak at 68.972 s, correlation 0.9918 in 2–5.1 kHz, 0.4011 full band at same offset
+score_tees 0.4681, highest other region 0.0579, phase 5.74850 s
+air_estuary 0.4835, highest other region 0.0135, phase 13.74850 s
+Shared start discrepancy 0.000 ms
+squall at 57.176 s, correlation 0.8310
+fault at 38.670 s, correlation 0.7883
+guard at 39.831 s, correlation 0.9014
+down at 65.187 s, correlation 0.8568
+held at 65.767 s, correlation 0.8293
+
+03  Coastwatch
+python audio/verify_mix.py tees tees.wav --hops --encounter cutter --crackle --cues squall guard resend rescue deliver last_call
+tees 115.80 s, peak -2.72 dBFS, mono change -0.047 dB
+weak at 77.399 s, correlation 0.9872 in 2–5.1 kHz, 0.3231 full band at same offset
+score_tees 0.3444, highest other region 0.0394, phase 16.94800 s
+air_estuary 0.4779, highest other region 0.0130, phase 12.94800 s
+Shared start discrepancy 0.000 ms
+Blackout onset 62.770 s, phrase correlation 0.6554
+cutter onset 62.770 s, cue correlation 0.8694
+hop 1 at 81.973 s, correlation 0.7466
+hop 2 at 83.072 s, correlation 0.7932
+hop 3 at 84.179 s, correlation 0.8566
+squall at 101.756 s, correlation 0.9055
+guard at 15.030 s, correlation 0.9240
+resend at 74.085 s, correlation 0.8026
+rescue at 79.279 s, correlation 0.8228
+deliver at 19.163 s, correlation 0.9018
+last_call at 110.951 s, correlation 0.9817
+
+04  Blind Beck
+python audio/verify_mix.py pennines pennines.wav --cues fault squall cutter
+pennines 105.81 s, peak -4.35 dBFS, mono change -0.076 dB
+score_pennines 0.4564, highest other region 0.0489, phase 41.33212 s
+air_moor 0.5832, highest other region 0.0149, phase 25.33213 s
+Shared start discrepancy 0.000 ms
+fault at 14.561 s, correlation 0.9063
+squall at 40.452 s, correlation 0.9344
+cutter at 69.151 s, correlation 0.8738
+
+06  Gala Night
+python audio/verify_mix.py pennines festival.wav --crackle --cues festival filter rescue
+pennines 118.78 s, peak -4.84 dBFS, mono change -0.061 dB
+weak at 92.545 s, correlation 0.9809 in 2–5.1 kHz, 0.3772 full band at same offset
+score_pennines 0.3537, highest other region 0.0338, phase 25.15188 s
+air_moor 0.5556, highest other region 0.0129, phase 13.15188 s
+Shared start discrepancy 0.000 ms
+festival at 103.644 s, correlation 0.7682
+filter at 11.484 s, correlation 0.9783
+rescue at 74.364 s, correlation 0.8264
+
+07  Low Water
+python audio/verify_mix.py cymru cymru.wav --hops --crackle --cues tide fault cutter
+cymru 116.82 s, peak -4.78 dBFS, mono change -0.050 dB
+weak at 2.508 s, correlation 0.9769 in 2–5.1 kHz, 0.4029 full band at same offset
+score_cymru 0.3759, highest other region 0.0336, phase 37.14450 s
+air_tide 0.5959, highest other region 0.0153, phase 25.14450 s
+Shared start discrepancy 0.000 ms
+hop 1 at 92.184 s, correlation 0.8921
+hop 2 at 93.252 s, correlation 0.8054
+hop 3 at 94.342 s, correlation 0.8478
+tide at 62.276 s, correlation 0.9166
+fault at 37.199 s, correlation 0.9248
+cutter at 99.034 s, correlation 0.8960
+
+08  Ghost Fleet
+python audio/verify_mix.py cymru ghost.wav --hops --cues ghost filter cutter resend
+cymru 123.82 s, peak -4.43 dBFS, mono change -0.045 dB
+score_cymru 0.2722, highest other region 0.0284, phase 28.06600 s
+air_tide 0.5603, highest other region 0.0132, phase 8.06600 s
+Shared start discrepancy 0.000 ms
+hop 1 at 108.600 s, correlation 0.7848
+hop 2 at 109.693 s, correlation 0.7929
+hop 3 at 110.758 s, correlation 0.9064
+ghost at 8.708 s, correlation 0.8109
+filter at 35.364 s, correlation 0.9880
+cutter at 57.168 s, correlation 0.8712
+resend at 68.314 s, correlation 0.8815
+
+10  The Silence
+python audio/verify_mix.py highlands highlands.wav --crackle --encounter cutter --cues push fault ghost
+highlands 128.77 s, peak -2.66 dBFS, mono change -0.052 dB
+weak at 7.739 s, correlation 0.9926 in 2–5.1 kHz, 0.4575 full band at same offset
+score_highlands 0.2253, highest other region 0.0293, phase 53.59150 s
+air_glen 0.6044, highest other region 0.0128, phase 25.59150 s
+Shared start discrepancy 0.000 ms
+Blackout onset 62.306 s, phrase correlation 0.6120
+cutter onset 62.306 s, cue correlation 0.9123
+push at 87.151 s, correlation 0.9295
+fault at 40.850 s, correlation 0.9323
+ghost at 113.296 s, correlation 0.7589
+
+12  Only Our Voices
+python audio/verify_mix.py highlands finale.wav --cues volunteer push
+highlands 157.78 s, peak -2.86 dBFS, mono change -0.045 dB
+score_highlands 0.1934, highest other region 0.0265, phase 41.53437 s
+air_glen 0.5742, highest other region 0.0112, phase 13.53438 s
+Shared start discrepancy 0.000 ms
+volunteer at 50.232 s, correlation 0.8472
+push at 81.695 s, correlation 0.9485
+
+02  Steel & Spray, unprotected
+python audio/verify_mix.py tees loss.wav --cues place squall fault down held lost loss
+tees 68.86 s, peak -5.92 dBFS, mono change -0.061 dB
+score_tees 0.5057, highest other region 0.0616, phase 31.64238 s
+air_estuary 0.5614, highest other region 0.0155, phase 11.64237 s
+Shared start discrepancy 0.000 ms
+place at 2.311 s, correlation 0.8102
+squall at 60.407 s, correlation 0.9245
+fault at 42.226 s, correlation 0.8062
+down at 22.954 s, correlation 0.8564
+held at 54.788 s, correlation 0.8853
+lost at 38.859 s, correlation 0.9425
+loss at 63.797 s, correlation 0.8120
+
+Deliberately mismatched controls
+Negative control on steel
+cymru 71.77 s, peak -4.85 dBFS, mono change -0.060 dB
+score_cymru 0.0579, highest other region 0.4681, phase 32.18988 s
+Rejected as expected: Cannot distinguish score_cymru from alternatives
+
+Negative control on steel
+tees 71.77 s, peak -4.85 dBFS, mono change -0.060 dB
+score_tees 0.4681, highest other region 0.0579, phase 5.74850 s
+air_estuary 0.4835, highest other region 0.0135, phase 13.74850 s
+Shared start discrepancy 0.000 ms
+Blackout onset 64.385 s, phrase correlation 0.2496
+Rejected as expected: No sustained Blackout phrase
+
+Negative control on steel
+tees 71.77 s, peak -4.85 dBFS, mono change -0.060 dB
+score_tees 0.4681, highest other region 0.0579, phase 5.74850 s
+air_estuary 0.4835, highest other region 0.0135, phase 13.74850 s
+Shared start discrepancy 0.000 ms
+hop 1 at 51.069 s, correlation 0.8767
+hop 2 at 52.190 s, correlation 0.7877
+hop 3 at 53.333 s, correlation 0.0256
+Rejected as expected: No three ascending direct hops in sequence
+
+Negative control on pennines
+pennines 105.81 s, peak -4.35 dBFS, mono change -0.076 dB
+weak at 22.511 s, correlation 0.1616 in 2–5.1 kHz, 0.0473 full band at same offset
+Rejected as expected: No clear match for the weak-link crackle
+
+Negative control on festival
+pennines 118.78 s, peak -4.84 dBFS, mono change -0.061 dB
+score_pennines 0.3537, highest other region 0.0338, phase 25.15188 s
+air_moor 0.5556, highest other region 0.0129, phase 13.15188 s
+Shared start discrepancy 0.000 ms
+ghost at 37.503 s, correlation 0.1237
+Rejected as expected: No clear reference match for ghost

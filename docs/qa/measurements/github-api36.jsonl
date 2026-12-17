@@ -1,0 +1,158 @@
+{"seconds":0.182,"mission":0,"pss_kib":167854,"rss_kib":303764}
+{"seconds":0.674,"mission":0,"event":"title"}
+{"seconds":0.675,"mission":0,"action":"Start shift","x":360,"y":1026}
+{"seconds":1.993,"mission":1,"action":"Mill Bank","x":214,"y":643}
+{"seconds":2.871,"mission":1,"action":"Launch","x":541,"y":1210}
+{"seconds":4.203,"mission":1,"event":"first packet in flight"}
+{"seconds":4.204,"mission":1,"action":"Speed","x":618,"y":1210}
+{"seconds":4.512,"mission":1,"action":"Speed","x":618,"y":1210}
+{"seconds":7.422,"mission":1,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":16.53,"mission":1,"pss_kib":156265,"rss_kib":293528}
+{"seconds":16.53,"mission":1,"outcome":"won","wall_time":12.86}
+{"seconds":16.53,"mission":1,"action":"Next mission","x":360,"y":949}
+{"seconds":18.011,"mission":2,"action":"Stacks","x":182,"y":696}
+{"seconds":18.24,"mission":2,"action":"Yards","x":456,"y":786}
+{"seconds":18.451,"mission":2,"action":"Terrace","x":404,"y":571}
+{"seconds":19.548,"mission":2,"action":"Launch","x":541,"y":1210}
+{"seconds":20.946,"mission":2,"action":"Speed","x":618,"y":1210}
+{"seconds":21.259,"mission":2,"action":"Speed","x":618,"y":1210}
+{"seconds":25.756,"mission":2,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":35.987,"mission":2,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":44.075,"mission":2,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":50.269,"mission":2,"pss_kib":155895,"rss_kib":293156}
+{"seconds":50.27,"mission":2,"outcome":"won","wall_time":30.16}
+{"seconds":50.27,"mission":2,"action":"Next mission","x":360,"y":949}
+{"seconds":51.551,"mission":3,"action":"Silos","x":177,"y":742}
+{"seconds":51.766,"mission":3,"action":"Ridge","x":229,"y":553}
+{"seconds":51.978,"mission":3,"action":"Steps","x":535,"y":787}
+{"seconds":52.187,"mission":3,"action":"Cutting","x":488,"y":639}
+{"seconds":52.398,"mission":3,"action":"Cottages","x":574,"y":504}
+{"seconds":53.316,"mission":3,"action":"Launch","x":541,"y":1210}
+{"seconds":54.645,"mission":3,"action":"Speed","x":618,"y":1210}
+{"seconds":54.974,"mission":3,"action":"Speed","x":618,"y":1210}
+{"seconds":59.249,"mission":3,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":68.797,"mission":3,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":79.572,"mission":3,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":97.351,"mission":3,"pss_kib":156679,"rss_kib":293988}
+{"seconds":97.351,"mission":3,"outcome":"won","wall_time":42.73}
+{"seconds":97.351,"mission":3,"action":"Next mission","x":360,"y":949}
+{"seconds":99.302,"mission":4,"action":"Ford","x":178,"y":715}
+{"seconds":99.559,"mission":4,"action":"High Tor","x":345,"y":625}
+{"seconds":99.812,"mission":4,"action":"Crag","x":455,"y":790}
+{"seconds":101.45,"mission":4,"action":"Launch","x":541,"y":1210}
+{"seconds":103.283,"mission":4,"action":"Speed","x":618,"y":1210}
+{"seconds":103.663,"mission":4,"action":"Speed","x":618,"y":1210}
+{"seconds":114.667,"mission":4,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":130.658,"mission":4,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":159.206,"mission":4,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":162.528,"mission":4,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":177.343,"mission":4,"pss_kib":157923,"rss_kib":295296}
+{"seconds":177.343,"mission":4,"outcome":"won","wall_time":74.81}
+{"seconds":177.344,"mission":4,"action":"Next mission","x":360,"y":949}
+{"seconds":179.281,"mission":5,"action":"Clough","x":168,"y":765}
+{"seconds":179.548,"mission":5,"action":"Old Pit","x":520,"y":749}
+{"seconds":179.8,"mission":5,"action":"Loom","x":111,"y":577}
+{"seconds":180.044,"mission":5,"action":"Wood","x":603,"y":581}
+{"seconds":181.503,"mission":5,"action":"Launch","x":541,"y":1210}
+{"seconds":183.082,"mission":5,"action":"Speed","x":618,"y":1210}
+{"seconds":183.417,"mission":5,"action":"Speed","x":618,"y":1210}
+{"seconds":202.673,"mission":5,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":229.997,"mission":5,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":243.091,"mission":5,"pss_kib":158610,"rss_kib":295984}
+{"seconds":243.092,"mission":5,"outcome":"won","wall_time":60.93}
+{"seconds":243.092,"mission":5,"action":"Next mission","x":360,"y":949}
+{"seconds":244.377,"mission":6,"action":"Inn","x":262,"y":710}
+{"seconds":244.593,"mission":6,"action":"Bandstand","x":352,"y":528}
+{"seconds":244.802,"mission":6,"action":"Bothy","x":472,"y":845}
+{"seconds":245.013,"mission":6,"action":"Rake","x":575,"y":653}
+{"seconds":245.84,"mission":6,"action":"Launch","x":541,"y":1210}
+{"seconds":247.013,"mission":6,"action":"Speed","x":618,"y":1210}
+{"seconds":247.321,"mission":6,"action":"Speed","x":618,"y":1210}
+{"seconds":251.053,"mission":6,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":259.683,"mission":6,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":270.931,"mission":6,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":292.801,"mission":6,"pss_kib":158710,"rss_kib":296084}
+{"seconds":292.801,"mission":6,"outcome":"won","wall_time":46.39}
+{"seconds":292.801,"mission":6,"action":"Next mission","x":360,"y":949}
+{"seconds":294.107,"mission":7,"action":"Sands","x":472,"y":706}
+{"seconds":294.32,"mission":7,"action":"Bell","x":532,"y":557}
+{"seconds":294.531,"mission":7,"action":"Jetty","x":224,"y":823}
+{"seconds":294.74,"mission":7,"action":"Chapel","x":130,"y":656}
+{"seconds":294.953,"mission":7,"action":"Steps","x":214,"y":522}
+{"seconds":295.794,"mission":7,"action":"Launch","x":541,"y":1210}
+{"seconds":297.008,"mission":7,"action":"Speed","x":618,"y":1210}
+{"seconds":297.317,"mission":7,"action":"Speed","x":618,"y":1210}
+{"seconds":309.589,"mission":7,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":341.285,"mission":7,"pss_kib":159730,"rss_kib":297108}
+{"seconds":341.285,"mission":7,"outcome":"won","wall_time":44.91}
+{"seconds":341.286,"mission":7,"action":"Next mission","x":360,"y":949}
+{"seconds":342.608,"mission":8,"action":"Crane","x":161,"y":756}
+{"seconds":342.831,"mission":8,"action":"Lifeboat","x":501,"y":767}
+{"seconds":343.074,"mission":8,"action":"Inn","x":235,"y":617}
+{"seconds":343.29,"mission":8,"action":"Church","x":550,"y":606}
+{"seconds":343.504,"mission":8,"action":"Hafod","x":330,"y":531}
+{"seconds":344.531,"mission":8,"action":"Launch","x":541,"y":1210}
+{"seconds":345.828,"mission":8,"action":"Speed","x":618,"y":1210}
+{"seconds":346.158,"mission":8,"action":"Speed","x":618,"y":1210}
+{"seconds":348.914,"mission":8,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":357.903,"mission":8,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":368.771,"mission":8,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":383.512,"mission":8,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":391.633,"mission":8,"pss_kib":159906,"rss_kib":297296}
+{"seconds":391.633,"mission":8,"outcome":"won","wall_time":46.58}
+{"seconds":391.634,"mission":8,"action":"Next mission","x":360,"y":949}
+{"seconds":392.909,"mission":9,"action":"Quay","x":589,"y":774}
+{"seconds":393.133,"mission":9,"action":"Vane","x":116,"y":577}
+{"seconds":393.345,"mission":9,"action":"Cove","x":105,"y":750}
+{"seconds":393.555,"mission":9,"action":"Abbey","x":609,"y":522}
+{"seconds":394.45,"mission":9,"action":"Launch","x":541,"y":1210}
+{"seconds":395.616,"mission":9,"action":"Speed","x":618,"y":1210}
+{"seconds":395.931,"mission":9,"action":"Speed","x":618,"y":1210}
+{"seconds":407.808,"mission":9,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":416.658,"mission":9,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":441.814,"mission":9,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":446.733,"mission":9,"pss_kib":160198,"rss_kib":297588}
+{"seconds":446.734,"mission":9,"outcome":"won","wall_time":51.75}
+{"seconds":446.734,"mission":9,"action":"Next mission","x":360,"y":949}
+{"seconds":448.031,"mission":10,"action":"Pier","x":551,"y":820}
+{"seconds":448.248,"mission":10,"action":"Scree","x":459,"y":620}
+{"seconds":448.456,"mission":10,"action":"Birch","x":597,"y":515}
+{"seconds":448.664,"mission":10,"action":"Saddle","x":367,"y":476}
+{"seconds":449.526,"mission":10,"action":"Launch","x":541,"y":1210}
+{"seconds":450.69,"mission":10,"action":"Speed","x":618,"y":1210}
+{"seconds":450.995,"mission":10,"action":"Speed","x":618,"y":1210}
+{"seconds":454.685,"mission":10,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":464.35,"mission":10,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":497.768,"mission":10,"pss_kib":160650,"rss_kib":298040}
+{"seconds":497.768,"mission":10,"outcome":"won","wall_time":47.73}
+{"seconds":497.769,"mission":10,"action":"Next mission","x":360,"y":949}
+{"seconds":499.031,"mission":11,"action":"Cut","x":223,"y":753}
+{"seconds":499.243,"mission":11,"action":"Cairn","x":355,"y":609}
+{"seconds":499.451,"mission":11,"action":"Pines","x":109,"y":511}
+{"seconds":500.257,"mission":11,"action":"Launch","x":541,"y":1210}
+{"seconds":501.382,"mission":11,"action":"Speed","x":618,"y":1210}
+{"seconds":501.684,"mission":11,"action":"Speed","x":618,"y":1210}
+{"seconds":505.335,"mission":11,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":512.654,"mission":11,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":518.861,"mission":11,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":544.138,"mission":11,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":546.461,"mission":11,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":548.737,"mission":11,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":553.435,"mission":11,"pss_kib":160989,"rss_kib":298500}
+{"seconds":553.435,"mission":11,"outcome":"won","wall_time":52.68}
+{"seconds":553.436,"mission":11,"action":"Next mission","x":360,"y":949}
+{"seconds":554.746,"mission":12,"action":"Burn","x":118,"y":749}
+{"seconds":554.957,"mission":12,"action":"Path","x":540,"y":794}
+{"seconds":555.165,"mission":12,"action":"Mast","x":143,"y":601}
+{"seconds":555.376,"mission":12,"action":"Stone","x":572,"y":628}
+{"seconds":555.587,"mission":12,"action":"North","x":387,"y":496}
+{"seconds":556.432,"mission":12,"action":"Launch","x":541,"y":1210}
+{"seconds":557.583,"mission":12,"action":"Speed","x":618,"y":1210}
+{"seconds":557.884,"mission":12,"action":"Speed","x":618,"y":1210}
+{"seconds":561.596,"mission":12,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":569.113,"mission":12,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":576.519,"mission":12,"action":"Guard/filter","x":132,"y":1210}
+{"seconds":580.49,"mission":12,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":597.523,"mission":12,"action":"Resend held letter","x":389,"y":1210}
+{"seconds":613.886,"mission":12,"pss_kib":162237,"rss_kib":299744}
+{"seconds":613.886,"mission":12,"outcome":"won","wall_time":56.89}

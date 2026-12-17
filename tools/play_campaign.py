@@ -48,7 +48,9 @@ class Layout:
 
 
 TALL = Layout(1080, 2400, 1185, 1527, 2014, 1630, 2290, (485, 585, 595, 705))
-COMPACT = Layout(720, 1280, 639, 680, 1026, 934, 1210, (322, 241, 398, 324))
+# API 36 reports a 136 px top inset on the compact test display. Sample
+# inside the results button across both the 96 px and 136 px cutouts.
+COMPACT = Layout(720, 1280, 654, 650, 1026, 949, 1210, (322, 240, 398, 348))
 SCREENS = {(item.width, item.height): item for item in (TALL, COMPACT)}
 
 

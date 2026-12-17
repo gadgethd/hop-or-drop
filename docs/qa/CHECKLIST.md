@@ -15,4 +15,4 @@ See the [release report](README.md), [independent test](INDEPENDENT.md) and [pla
 - [x] Two screen sizes, zoom and pan, rotation, Back, background, relaunch and saved settings.
 - [x] Extended session, retries, frame pacing, memory observations and crash logs.
 - [x] In-game captures, README and user-facing build instructions.
-- [ ] Private GitHub repository, pushed revision, Actions, downloaded checksum, fresh install and launch.
+- [x] [Private GitHub repository, pushed revision, Actions, downloaded checksum, fresh install and launch](HOSTED.md).

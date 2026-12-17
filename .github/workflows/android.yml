@@ -82,6 +82,11 @@ jobs:
       - name: Test rules, controls, every campaign and Endless deal, then export and sign
         shell: bash
         run: |
+          # Godot's template export also looks for this conventional directory.
+          # A versioned-only SDK was reproduced in the clean local build.
+          if [[ ! -e "$ANDROID_HOME/cmdline-tools/latest" ]]; then
+            ln -s 19.0 "$ANDROID_HOME/cmdline-tools/latest"
+          fi
           source .work/godot-4.8/env.sh
           tools/assemble.sh
           test "$(cat dist/REVISION.txt)" = "$GITHUB_SHA"
